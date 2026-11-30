@@ -1,0 +1,87 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+final class PMP_Customers {
+    public static function init() {
+        add_action('wp_ajax_pmp_customers_list', array(__CLASS__, 'list_customers'));
+        add_action('wp_ajax_pmp_customer_save', array(__CLASS__, 'save_customer'));
+        add_action('wp_ajax_pmp_customer_archive', array(__CLASS__, 'archive_customer'));
+    }
+
+    private static function verify_request() {
+        if (!is_user_logged_in() || (!current_user_can('pmp_access_portal') && !current_user_can('manage_options'))) {
+            wp_send_json_error(array('message' => 'Bu işlem için yetkiniz bulunmuyor.'), 403);
+        }
+        check_ajax_referer('pmp_calendar', 'nonce');
+    }
+
+    public static function list_customers() {
+        self::verify_request();
+        global $wpdb;
+        $table = $wpdb->prefix . 'pmp_customers';
+        $rows = $wpdb->get_results("SELECT id, couple_name, bride_name, groom_name, phone, partner_phone, wedding_date, venue, package_name, contract_total, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
+        wp_send_json_success(array('customers' => $rows ? $rows : array()));
+    }
+
+    public static function save_customer() {
+        self::verify_request();
+        global $wpdb;
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        $bride = isset($_POST['bride_name']) ? sanitize_text_field(wp_unslash($_POST['bride_name'])) : '';
+        $groom = isset($_POST['groom_name']) ? sanitize_text_field(wp_unslash($_POST['groom_name'])) : '';
+        $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
+        $partner_phone = isset($_POST['partner_phone']) ? sanitize_text_field(wp_unslash($_POST['partner_phone'])) : '';
+        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $wedding = isset($_POST['wedding_date']) ? sanitize_text_field(wp_unslash($_POST['wedding_date'])) : '';
+        $venue = isset($_POST['venue']) ? sanitize_text_field(wp_unslash($_POST['venue'])) : '';
+        $package = isset($_POST['package_name']) ? sanitize_text_field(wp_unslash($_POST['package_name'])) : '';
+        $total = isset($_POST['contract_total']) ? (float) str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : 0;
+        $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+        if ($bride === '' && $groom === '') {
+            wp_send_json_error(array('message' => 'Gelin veya damat adından en az biri zorunludur.'), 400);
+        }
+        if ($email !== '' && !is_email($email)) {
+            wp_send_json_error(array('message' => 'E-posta adresi geçerli değil.'), 400);
+        }
+        if ($wedding !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $wedding)) {
+            wp_send_json_error(array('message' => 'Düğün tarihi geçersiz.'), 400);
+        }
+        if ($total < 0 || $total > 999999999) {
+            wp_send_json_error(array('message' => 'Sözleşme tutarı geçersiz.'), 400);
+        }
+        $couple = trim($bride . ($bride && $groom ? ' & ' : '') . $groom);
+        $data = array(
+            'couple_name' => $couple, 'bride_name' => $bride, 'groom_name' => $groom,
+            'phone' => $phone, 'partner_phone' => $partner_phone, 'email' => $email,
+            'wedding_date' => $wedding !== '' ? $wedding : null, 'venue' => $venue,
+            'package_name' => $package, 'contract_total' => $total, 'notes' => $notes,
+            'updated_at' => current_time('mysql')
+        );
+        $formats = array('%s','%s','%s','%s','%s','%s','%s','%s','%s','%f','%s','%s');
+        $table = $wpdb->prefix . 'pmp_customers';
+        if ($id) {
+            $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id = %d AND status = 'active'", $id));
+            if (!$exists) { wp_send_json_error(array('message' => 'Müşteri kaydı bulunamadı.'), 404); }
+            $ok = $wpdb->update($table, $data, array('id' => $id), $formats, array('%d'));
+        } else {
+            $data['status'] = 'active';
+            $data['created_by'] = get_current_user_id();
+            $data['created_at'] = current_time('mysql');
+            $ok = $wpdb->insert($table, $data, array_merge($formats, array('%s','%d','%s')));
+            $id = (int) $wpdb->insert_id;
+        }
+        if ($ok === false) { wp_send_json_error(array('message' => 'Müşteri kaydı veritabanına yazılamadı.'), 500); }
+        wp_send_json_success(array('id' => $id, 'message' => 'Müşteri kaydedildi.'));
+    }
+
+    public static function archive_customer() {
+        self::verify_request();
+        global $wpdb;
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        if (!$id) { wp_send_json_error(array('message' => 'Geçersiz müşteri kaydı.'), 400); }
+        $table = $wpdb->prefix . 'pmp_customers';
+        $updated = $wpdb->update($table, array('status' => 'archived', 'updated_at' => current_time('mysql')), array('id' => $id), array('%s','%s'), array('%d'));
+        if (!$updated) { wp_send_json_error(array('message' => 'Müşteri bulunamadı veya arşivlenemedi.'), 404); }
+        wp_send_json_success(array('message' => 'Müşteri arşive taşındı.'));
+    }
+}
