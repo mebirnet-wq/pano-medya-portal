@@ -24,7 +24,7 @@ final class PMP_Assignments {
     public static function list_assignments() {
         self::verify_request();
         global $wpdb;
-        $rows=$wpdb->get_results("SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,e.title AS event_title,e.starts_at,e.ends_at,e.venue,s.full_name,s.staff_role FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}events e ON e.id=a.event_id INNER JOIN {$wpdb->prefix}staff s ON s.id=a.staff_id ORDER BY e.starts_at DESC,a.id DESC LIMIT 300",ARRAY_A);
+        $rows=$wpdb->get_results("SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,e.title AS event_title,e.starts_at,e.ends_at,e.venue,s.full_name,s.staff_role FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_events e ON e.id=a.event_id INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id ORDER BY e.starts_at DESC,a.id DESC LIMIT 300",ARRAY_A);
         wp_send_json_success(array('assignments'=>$rows?$rows:array()));
     }
     public static function save_assignment() {
@@ -36,21 +36,21 @@ final class PMP_Assignments {
         $amount=is_numeric($raw)?(float)$raw:0;
         $notes=isset($_POST['notes'])?sanitize_textarea_field(wp_unslash($_POST['notes'])):'';
         if(!$event_id||!$staff_id||$amount<0||$amount>999999999){wp_send_json_error(array('message'=>'Etkinlik, personel ve geçerli ödeme tutarı seçilmelidir.'),400);}
-        $event=$wpdb->get_row($wpdb->prepare("SELECT id,starts_at,ends_at FROM {$wpdb->prefix}events WHERE id=%d",$event_id),ARRAY_A);
-        $staff=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}staff WHERE id=%d AND active=1",$staff_id));
+        $event=$wpdb->get_row($wpdb->prepare("SELECT id,starts_at,ends_at FROM {$wpdb->prefix}pmp_events WHERE id=%d",$event_id),ARRAY_A);
+        $staff=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pmp_staff WHERE id=%d AND active=1",$staff_id));
         if(!$event||!$staff){wp_send_json_error(array('message'=>'Etkinlik bulunamadı veya personel aktif değil.'),404);}
         $end=$event['ends_at']?$event['ends_at']:date('Y-m-d H:i:s',strtotime($event['starts_at'].' +2 hours'));
         $conflict=$wpdb->get_var($wpdb->prepare(
-            "SELECT a.id FROM {$wpdb->prefix}assignments a INNER JOIN {$wpdb->prefix}events e ON e.id=a.event_id WHERE a.staff_id=%d AND e.id<>%d AND e.starts_at < %s AND COALESCE(e.ends_at,DATE_ADD(e.starts_at,INTERVAL 2 HOUR)) > %s LIMIT 1",
+            "SELECT a.id FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_events e ON e.id=a.event_id WHERE a.staff_id=%d AND e.id<>%d AND e.starts_at < %s AND COALESCE(e.ends_at,DATE_ADD(e.starts_at,INTERVAL 2 HOUR)) > %s LIMIT 1",
             $staff_id,$event_id,$end,$event['starts_at']
         ));
         if($conflict){wp_send_json_error(array('message'=>'Personelin bu saat aralığında başka bir görevi var. Çakışmayı çözmeden atama yapılamaz.'),409);}
-        $existing=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}assignments WHERE event_id=%d AND staff_id=%d",$event_id,$staff_id));
+        $existing=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pmp_assignments WHERE event_id=%d AND staff_id=%d",$event_id,$staff_id));
         if($existing){
             $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('agreed_payment'=>$amount,'notes'=>$notes),array('id'=>$existing),array('%f','%s'),array('%d'));
             $id=(int)$existing;
         }else{
-            $ok=$wpdb->insert($wpdb->prefix.'assignments',array('event_id'=>$event_id,'staff_id'=>$staff_id,'agreed_payment'=>$amount,'payment_status'=>'pending','notes'=>$notes,'created_at'=>current_time('mysql')),array('%d','%d','%f','%s','%s','%s'));
+            $ok=$wpdb->insert($wpdb->prefix.'pmp_assignments',array('event_id'=>$event_id,'staff_id'=>$staff_id,'agreed_payment'=>$amount,'payment_status'=>'pending','notes'=>$notes,'created_at'=>current_time('mysql')),array('%d','%d','%f','%s','%s','%s'));
             $id=(int)$wpdb->insert_id;
         }
         if($ok===false){wp_send_json_error(array('message'=>'Görevlendirme kaydedilemedi.'),500);}
@@ -62,7 +62,7 @@ final class PMP_Assignments {
         $id=isset($_POST['id'])?absint($_POST['id']):0;
         $status=isset($_POST['status'])?sanitize_key(wp_unslash($_POST['status'])):'';
         if(!$id||!in_array($status,array('pending','paid'),true)){wp_send_json_error(array('message'=>'Geçersiz hakediş durumu.'),400);}
-        $ok=$wpdb->update($wpdb->prefix.'assignments',array('payment_status'=>$status),array('id'=>$id),array('%s'),array('%d'));
+        $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('payment_status'=>$status),array('id'=>$id),array('%s'),array('%d'));
         if($ok===false){wp_send_json_error(array('message'=>'Hakediş durumu güncellenemedi.'),500);}
         wp_send_json_success(array('message'=>$status==='paid'?'Ödeme yapıldı olarak işaretlendi.':'Ödeme bekliyor olarak işaretlendi.'));
     }
