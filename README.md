@@ -14,6 +14,7 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 - Müşteri kayıtlarını düzenleme ve silmeden arşivleme
 - Gelir/gider hareketlerini müşteriyle ilişkilendirerek kaydetme
 - Aylık tahsilat, gider ve net nakit akışı özeti
+- Personel kartları, görev/ödeme tipi tanımları, düzenleme ve aktif-pasif yönetimi
 - Finans hareketlerinde tarih, kategori, ödeme yöntemi ve açıklama takibi
 - Takvim etkinliklerini aktif müşteri kayıtlarıyla ilişkilendirme
 - Eklenti sürümü değiştiğinde veritabanı şemasını otomatik güncelleme
@@ -31,6 +32,6 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 
 ## Geliştirme notları
 
-Bu sürüm portal erişim temelini, aylık takvimi ve temel müşteri kayıt modülünü içerir. Müşteri detay dosyası ve ödeme geçmişi, personel kayıtları ve görevlendirme ekranları sonraki geliştirme aşamasındadır. Finans modülünün ilk sürümü gelir/gider kaydı ve aylık özet sunar. PWA çevrimdışı çalışma davranışı da henüz tam kapsamlı değildir.
+Bu sürüm portal erişim temelini, aylık takvimi ve temel müşteri kayıt modülünü içerir. Müşteri detay dosyası ve ödeme geçmişi, personel kayıtları ve aktif-pasif yönetimi eklendi; etkinlik-personel görevlendirmeleri ve hakediş bağlantısı sonraki geliştirme aşamasındadır. Finans modülünün ilk sürümü gelir/gider kaydı ve aylık özet sunar. PWA çevrimdışı çalışma davranışı da henüz tam kapsamlı değildir.
 
 Canlı sunucuya kurulmadan önce yedek alınmalı ve staging/test ortamında denenmelidir. Özellikle giriş, yetki, takvim ekleme/silme ve mobil görünüm test edilmelidir.
