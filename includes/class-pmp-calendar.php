@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) { exit; }
 final class PMP_Calendar {
     public static function init() {
         add_action('wp_ajax_pmp_events_list', array(__CLASS__, 'list_events'));
+        add_action('wp_ajax_pmp_event_options', array(__CLASS__, 'event_options'));
         add_action('wp_ajax_pmp_event_save', array(__CLASS__, 'save_event'));
         add_action('wp_ajax_pmp_event_delete', array(__CLASS__, 'delete_event'));
     }
@@ -33,6 +34,13 @@ final class PMP_Calendar {
             "SELECT id, customer_id, title, event_type, starts_at, ends_at, venue, city, district, address, contact_name, contact_phone, status FROM {$table} WHERE starts_at >= %s AND starts_at < %s ORDER BY starts_at ASC",
             $start, $end
         ), ARRAY_A);
+        wp_send_json_success(array('events' => $rows ? $rows : array()));
+    }
+
+    public static function event_options() {
+        self::verify_request();
+        global $wpdb;
+        $rows = $wpdb->get_results("SELECT id,title,event_type,starts_at,venue,city,district FROM {$wpdb->prefix}pmp_events ORDER BY starts_at DESC LIMIT 500", ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
     }
 
