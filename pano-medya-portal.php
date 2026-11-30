@@ -19,6 +19,7 @@ require_once PMP_PATH . 'includes/class-pmp-portal.php';
 require_once PMP_PATH . 'includes/class-pmp-calendar.php';
 require_once PMP_PATH . 'includes/class-pmp-customers.php';
 require_once PMP_PATH . 'includes/class-pmp-finance.php';
+require_once PMP_PATH . 'includes/class-pmp-staff.php';
 
 register_activation_hook(__FILE__, function () {
     PMP_Database::activate();
@@ -41,4 +42,5 @@ add_action('plugins_loaded', function () {
     PMP_Calendar::init();
     PMP_Customers::init();
     PMP_Finance::init();
+    PMP_Staff::init();
 });
