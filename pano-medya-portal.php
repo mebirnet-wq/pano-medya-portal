@@ -17,7 +17,7 @@ require_once PMP_PATH . 'includes/class-pmp-database.php';
 require_once PMP_PATH . 'includes/class-pmp-settings.php';
 require_once PMP_PATH . 'includes/class-pmp-portal.php';
 
-register_activation_hook(__FILE__, array('PMP_Database', 'activate'));
+register_activation_hook(__FILE__, function () {\n    PMP_Database::activate();\n    PMP_Portal::rewrite();\n    flush_rewrite_rules();\n});\n\nregister_deactivation_hook(__FILE__, function () {\n    flush_rewrite_rules();\n});
 
 add_action('plugins_loaded', function () {
     PMP_Settings::init();
