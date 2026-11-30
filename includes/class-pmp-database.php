@@ -7,15 +7,17 @@ final class PMP_Database {
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $collate = $wpdb->get_charset_collate();
         $p = $wpdb->prefix . 'pmp_';
-
         $sql = array();
         $sql[] = "CREATE TABLE {$p}customers (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             couple_name VARCHAR(190) NOT NULL,
+            bride_name VARCHAR(100) NOT NULL DEFAULT '',
+            groom_name VARCHAR(100) NOT NULL DEFAULT '',
             phone VARCHAR(40) NOT NULL DEFAULT '',
             partner_phone VARCHAR(40) NOT NULL DEFAULT '',
             email VARCHAR(190) NOT NULL DEFAULT '',
             wedding_date DATE NULL,
+            venue VARCHAR(190) NOT NULL DEFAULT '',
             package_name VARCHAR(190) NOT NULL DEFAULT '',
             contract_total DECIMAL(12,2) NOT NULL DEFAULT 0,
             notes LONGTEXT NULL,
@@ -27,7 +29,6 @@ final class PMP_Database {
             KEY wedding_date (wedding_date),
             KEY status (status)
         ) {$collate};";
-
         $sql[] = "CREATE TABLE {$p}events (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -45,7 +46,6 @@ final class PMP_Database {
             KEY customer_id (customer_id),
             KEY event_type (event_type)
         ) {$collate};";
-
         $sql[] = "CREATE TABLE {$p}finance (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -64,7 +64,6 @@ final class PMP_Database {
             KEY customer_id (customer_id),
             KEY direction (direction)
         ) {$collate};";
-
         $sql[] = "CREATE TABLE {$p}staff (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -79,7 +78,6 @@ final class PMP_Database {
             KEY user_id (user_id),
             KEY active (active)
         ) {$collate};";
-
         $sql[] = "CREATE TABLE {$p}assignments (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             event_id BIGINT UNSIGNED NOT NULL,
@@ -92,9 +90,7 @@ final class PMP_Database {
             KEY event_id (event_id),
             KEY staff_id (staff_id)
         ) {$collate};";
-
         foreach ($sql as $statement) { dbDelta($statement); }
         update_option('pmp_db_version', PMP_VERSION);
-        flush_rewrite_rules();
     }
 }
