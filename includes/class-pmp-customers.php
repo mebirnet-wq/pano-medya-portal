@@ -19,7 +19,7 @@ final class PMP_Customers {
         self::verify_request();
         global $wpdb;
         $table = $wpdb->prefix . 'pmp_customers';
-        $rows = $wpdb->get_results("SELECT id, couple_name, bride_name, groom_name, phone, partner_phone, wedding_date, venue, package_name, contract_total, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
+        $rows = $wpdb->get_results("SELECT id, couple_name, bride_name, groom_name, phone, partner_phone, email, wedding_date, venue, package_name, contract_total, notes, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
         wp_send_json_success(array('customers' => $rows ? $rows : array()));
     }
 
