@@ -89,6 +89,7 @@ final class PMP_Portal {
                 <article class="pmp-card"><span>TAHSİLAT</span><strong>₺ —</strong><small>Finans modülü sıradaki aşamada</small></article>
                 <article class="pmp-card"><span>PERSONEL GÖREVLERİ</span><strong>—</strong><small>Görevlendirme modülü sıradaki aşamada</small></article>
             </section>
+            <section id="customers" class="pmp-card pmp-customers"><div class="pmp-section-head"><div><p class="pmp-kicker">MÜŞTERİ YÖNETİMİ</p><h2>Müşteri Kayıtları</h2></div><button type="button" class="pmp-primary" id="pmp-add-customer">+ Müşteri Ekle</button></div><div class="pmp-customer-list" id="pmp-customer-list"><p class="pmp-muted">Müşteriler yükleniyor…</p></div><div id="pmp-customer-message" class="pmp-message" aria-live="polite"></div></section>
             <section id="calendar" class="pmp-calendar pmp-card">
                 <div class="pmp-section-head"><div><p class="pmp-kicker">PLANLAMA</p><h2>Etkinlik Takvimi</h2></div><button type="button" class="pmp-primary" id="pmp-add-event">+ Etkinlik Ekle</button></div>
                 <div class="pmp-calendar-toolbar"><button type="button" id="pmp-prev-month" aria-label="Önceki ay">‹</button><strong id="pmp-month-label">Takvim yükleniyor</strong><button type="button" id="pmp-next-month" aria-label="Sonraki ay">›</button><button type="button" class="pmp-today" id="pmp-today">Bugün</button></div>
@@ -101,6 +102,7 @@ final class PMP_Portal {
                 <div class="pmp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmp-modal-title">
                     <div class="pmp-section-head"><h2 id="pmp-modal-title">Yeni Etkinlik</h2><button type="button" class="pmp-close" id="pmp-close-modal" aria-label="Kapat">×</button></div>
                     <form id="pmp-event-form">
+                        <label>İlişkili müşteri<select name="customer_id" id="pmp-event-customer"><option value="0">Müşteri seçilmedi</option></select></label>
                         <label>Etkinlik başlığı<input name="title" required maxlength="190" placeholder="Örn. Dış çekim - Ayşe & Mehmet"></label>
                         <div class="pmp-form-row"><label>Etkinlik türü<select name="event_type"><option value="wedding">Düğün</option><option value="outdoor">Dış çekim</option><option value="salon">Anlaşmalı salon çekimi</option><option value="clip">Klip çekimi</option><option value="delivery">Albüm / baskı teslimi</option><option value="meeting">Müşteri görüşmesi</option><option value="payment">Ödeme günü</option><option value="other">Diğer</option></select></label><label>Başlangıç<input type="datetime-local" name="starts_at" required></label></div>
                         <label>Bitiş (isteğe bağlı)<input type="datetime-local" name="ends_at"></label>
@@ -110,9 +112,10 @@ final class PMP_Portal {
                     </form>
                 </div>
             </div>
+            <div class="pmp-modal" id="pmp-customer-modal" aria-hidden="true"><div class="pmp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmp-customer-modal-title"><div class="pmp-section-head"><h2 id="pmp-customer-modal-title">Yeni Müşteri</h2><button type="button" class="pmp-close" id="pmp-close-customer-modal" aria-label="Kapat">×</button></div><form id="pmp-customer-form"><input type="hidden" name="id" value="0"><div class="pmp-form-row"><label>Gelin adı<input name="bride_name" maxlength="100"></label><label>Damat adı<input name="groom_name" maxlength="100"></label></div><div class="pmp-form-row"><label>Telefon<input name="phone" type="tel" maxlength="40"></label><label>Diğer telefon<input name="partner_phone" type="tel" maxlength="40"></label></div><label>E-posta<input name="email" type="email" maxlength="190"></label><div class="pmp-form-row"><label>Düğün tarihi<input name="wedding_date" type="date"></label><label>Düğün yeri<input name="venue" maxlength="190"></label></div><div class="pmp-form-row"><label>Paket adı<input name="package_name" maxlength="190"></label><label>Sözleşme tutarı (₺)<input name="contract_total" type="number" min="0" step="0.01" value="0"></label></div><label>Notlar<textarea name="notes" rows="3"></textarea></label><button type="submit" class="pmp-primary">Müşteriyi Kaydet</button></form></div></div>
         <?php endif; ?>
         </main>
-        <?php if ($logged_in) : ?><script>window.PMP_PORTAL = <?php echo wp_json_encode(array('ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('pmp_calendar'), 'month' => current_time('Y-m'))); ?>;</script><?php endif; ?>
+        <?php if ($logged_in) : ?><script>window.PMP_PORTAL = <?php echo wp_json_encode(array('ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('pmp_calendar'), 'month' => current_time('Y-m'), 'pluginUrl' => PMP_URL)); ?>;</script><?php endif; ?>
         <script src="<?php echo esc_url(PMP_URL . 'assets/js/portal.js?ver=' . PMP_VERSION); ?>" defer></script>
         </body></html><?php
     }
