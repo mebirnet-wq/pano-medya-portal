@@ -113,6 +113,9 @@ final class PMP_Portal {
                         <div class="pmp-form-row"><label>Etkinlik türü<select name="event_type"><option value="wedding">Düğün</option><option value="outdoor">Dış çekim</option><option value="salon">Anlaşmalı salon çekimi</option><option value="clip">Klip çekimi</option><option value="delivery">Albüm / baskı teslimi</option><option value="meeting">Müşteri görüşmesi</option><option value="payment">Ödeme günü</option><option value="other">Diğer</option></select></label><label>Başlangıç<input type="datetime-local" name="starts_at" required></label></div>
                         <label>Bitiş (isteğe bağlı)<input type="datetime-local" name="ends_at"></label>
                         <label>Konum / salon<input name="venue" maxlength="190" placeholder="Çekim yeri veya salon"></label>
+                        <div class="pmp-form-row"><label>Şehir<input name="city" maxlength="100" placeholder="Örn. Ankara"></label><label>İlçe<input name="district" maxlength="100" placeholder="Örn. Çankaya"></label></div>
+                        <label>Açık adres<textarea name="address" rows="2" placeholder="Organizasyonun açık adresi"></textarea></label>
+                        <div class="pmp-form-row"><label>Organizasyon irtibat kişisi<input name="contact_name" maxlength="190"></label><label>İrtibat telefonu<input name="contact_phone" type="tel" maxlength="40"></label></div>
                         <label>Notlar<textarea name="notes" rows="3"></textarea></label>
                         <button type="submit" class="pmp-primary">Etkinliği Kaydet</button>
                     </form>
