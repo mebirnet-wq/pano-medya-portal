@@ -38,7 +38,7 @@ final class PMP_Portal {
         );
         $user = wp_signon($creds, is_ssl());
         if (!is_wp_error($user)) {
-            if (!user_can($user, 'pmp_access_portal')) {
+            if (!user_can($user, 'pmp_access_portal') && !user_can($user, 'manage_options')) {
                 wp_logout();
                 $GLOBALS['pmp_login_error'] = 'Bu kullanıcıya PANO MEDYA Portal erişim yetkisi verilmemiş.';
                 return;
@@ -52,7 +52,7 @@ final class PMP_Portal {
     private static function render_app() {
         $settings = get_option('pmp_settings', array());
         $logo = !empty($settings['logo_url']) ? $settings['logo_url'] : '';
-        $logged_in = is_user_logged_in() && current_user_can('pmp_access_portal');
+        $logged_in = is_user_logged_in() && (current_user_can('pmp_access_portal') || current_user_can('manage_options'));
         ?><!doctype html>
         <html lang="tr"><head>
         <meta charset="<?php bloginfo('charset'); ?>">
