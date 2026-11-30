@@ -25,7 +25,7 @@ final class PMP_Finance {
         $start = $month . '-01';
         $end = date('Y-m-d', strtotime($start . ' +1 month'));
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT f.id, f.customer_id, f.event_id, f.direction, f.category, f.title, f.amount, f.transaction_date, f.payment_method, f.notes, c.couple_name FROM {$table} f LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=f.customer_id WHERE f.transaction_date >= %s AND f.transaction_date < %s ORDER BY f.transaction_date DESC, f.id DESC LIMIT 250",
+            "SELECT f.id, f.customer_id, f.event_id, f.direction, f.category, f.title, f.amount, f.transaction_date, f.payment_method, f.notes, c.couple_name, e.title AS event_title FROM {$table} f LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=f.customer_id LEFT JOIN {$wpdb->prefix}pmp_events e ON e.id=f.event_id WHERE f.transaction_date >= %s AND f.transaction_date < %s ORDER BY f.transaction_date DESC, f.id DESC LIMIT 250",
             $start, $end
         ), ARRAY_A);
         $totals = $wpdb->get_row($wpdb->prepare(
