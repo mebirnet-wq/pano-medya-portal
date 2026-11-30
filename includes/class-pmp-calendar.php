@@ -9,7 +9,7 @@ final class PMP_Calendar {
     }
 
     private static function allowed() {
-        return is_user_logged_in() && current_user_can('pmp_access_portal');
+        return is_user_logged_in() && (current_user_can('pmp_access_portal') || current_user_can('manage_options'));
     }
 
     private static function verify_request() {
