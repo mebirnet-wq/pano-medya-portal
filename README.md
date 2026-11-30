@@ -2,7 +2,7 @@
 
 PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 
-## Mevcut sürüm: 0.5.0
+## Mevcut sürüm: 0.6.0
 
 - WordPress'ten bağımsız, tema arayüzünü kullanmayan `/takip/` portal ekranı
 - WordPress kullanıcı hesabıyla giriş
@@ -18,7 +18,9 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 - Etkinlik-personel görevlendirme ve personel saat çakışması kontrolü
 - Personel başına anlaşılan hakediş tutarı ve ödendi/bekliyor takibi
 - Finans hareketlerinde tarih, kategori, ödeme yöntemi ve açıklama takibi
-- Takvim etkinliklerini aktif müşteri kayıtlarıyla ilişkilendirme
+- Takvim etkinliklerini aktif müşteri kayıtlarıyla veya bağımsız organizasyon olarak ilişkilendirme
+- Organizasyon için şehir, ilçe, açık adres, mekân/salon ve irtibat kişisi/telefonu kaydı
+- Şehir dışı çekim ve organizasyonların konum/iletişim bilgilerinin müşteri dosyası geçmişinde saklanması
 - Eklenti sürümü değiştiğinde veritabanı şemasını otomatik güncelleme
 - AJAX isteklerinde nonce doğrulaması ve sunucu tarafı yetki kontrolü
 - Mobil uyumlu koyu kahve / şampanya altın arayüz
