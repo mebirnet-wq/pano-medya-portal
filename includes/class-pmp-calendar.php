@@ -30,7 +30,7 @@ final class PMP_Calendar {
         $end = gmdate('Y-m-d H:i:s', strtotime($start . ' +1 month'));
         $table = $wpdb->prefix . 'pmp_events';
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, customer_id, title, event_type, starts_at, ends_at, venue, status FROM {$table} WHERE starts_at >= %s AND starts_at < %s ORDER BY starts_at ASC",
+            "SELECT id, customer_id, title, event_type, starts_at, ends_at, venue, city, district, address, contact_name, contact_phone, status FROM {$table} WHERE starts_at >= %s AND starts_at < %s ORDER BY starts_at ASC",
             $start, $end
         ), ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
@@ -44,6 +44,11 @@ final class PMP_Calendar {
         $starts = isset($_POST['starts_at']) ? sanitize_text_field(wp_unslash($_POST['starts_at'])) : '';
         $ends = isset($_POST['ends_at']) ? sanitize_text_field(wp_unslash($_POST['ends_at'])) : '';
         $venue = isset($_POST['venue']) ? sanitize_text_field(wp_unslash($_POST['venue'])) : '';
+        $city = isset($_POST['city']) ? sanitize_text_field(wp_unslash($_POST['city'])) : '';
+        $district = isset($_POST['district']) ? sanitize_text_field(wp_unslash($_POST['district'])) : '';
+        $address = isset($_POST['address']) ? sanitize_textarea_field(wp_unslash($_POST['address'])) : '';
+        $contact_name = isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash($_POST['contact_name'])) : '';
+        $contact_phone = isset($_POST['contact_phone']) ? sanitize_text_field(wp_unslash($_POST['contact_phone'])) : '';
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
         $allowed_types = array('wedding','outdoor','salon','clip','delivery','meeting','payment','other');
@@ -73,11 +78,16 @@ final class PMP_Calendar {
             'starts_at' => $start_mysql,
             'ends_at' => $end_mysql,
             'venue' => $venue,
+            'city' => $city,
+            'district' => $district,
+            'address' => $address,
+            'contact_name' => $contact_name,
+            'contact_phone' => $contact_phone,
             'notes' => $notes,
             'status' => 'planned',
             'created_by' => get_current_user_id(),
             'created_at' => current_time('mysql')
-        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
+        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
         if (!$ok) {
             wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
         }
