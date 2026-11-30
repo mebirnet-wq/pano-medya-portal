@@ -1,0 +1,11 @@
+{
+  "name": "PANO MEDYA Portal",
+  "short_name": "PANO MEDYA",
+  "description": "PANO MEDYA işletme yönetim portalı",
+  "start_url": "/takip/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#191817",
+  "theme_color": "#191817",
+  "lang": "tr"
+}
