@@ -1,0 +1,1 @@
+(function(){'use strict';if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/wp-content/plugins/pano-medya-portal/pwa/service-worker.js').catch(function(){});});}}());
