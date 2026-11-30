@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) { exit; }
 final class PMP_Customers {
     public static function init() {
         add_action('wp_ajax_pmp_customers_list', array(__CLASS__, 'list_customers'));
+        add_action('wp_ajax_pmp_customer_detail', array(__CLASS__, 'customer_detail'));
         add_action('wp_ajax_pmp_customer_save', array(__CLASS__, 'save_customer'));
         add_action('wp_ajax_pmp_customer_archive', array(__CLASS__, 'archive_customer'));
     }
@@ -21,6 +22,20 @@ final class PMP_Customers {
         $table = $wpdb->prefix . 'pmp_customers';
         $rows = $wpdb->get_results("SELECT id, couple_name, bride_name, groom_name, phone, partner_phone, email, wedding_date, venue, package_name, contract_total, notes, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
         wp_send_json_success(array('customers' => $rows ? $rows : array()));
+    }
+
+
+    public static function customer_detail() {
+        self::verify_request();
+        global $wpdb;
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        if (!$id) { wp_send_json_error(array('message'=>'Geçersiz müşteri kaydı.'),400); }
+        $customer = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}pmp_customers WHERE id=%d",$id),ARRAY_A);
+        if (!$customer) { wp_send_json_error(array('message'=>'Müşteri kaydı bulunamadı.'),404); }
+        $events = $wpdb->get_results($wpdb->prepare("SELECT id,title,event_type,starts_at,ends_at,venue,status FROM {$wpdb->prefix}pmp_events WHERE customer_id=%d ORDER BY starts_at DESC LIMIT 100",$id),ARRAY_A);
+        $transactions = $wpdb->get_results($wpdb->prepare("SELECT id,direction,category,title,amount,transaction_date,payment_method,notes FROM {$wpdb->prefix}pmp_finance WHERE customer_id=%d ORDER BY transaction_date DESC,id DESC LIMIT 100",$id),ARRAY_A);
+        $paid = (float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM {$wpdb->prefix}pmp_finance WHERE customer_id=%d AND direction='income' AND category='customer_payment'",$id));
+        wp_send_json_success(array('customer'=>$customer,'events'=>$events?$events:array(),'transactions'=>$transactions?$transactions:array(),'paid'=>$paid,'balance'=>max(0,(float)$customer['contract_total']-$paid)));
     }
 
     public static function save_customer() {
