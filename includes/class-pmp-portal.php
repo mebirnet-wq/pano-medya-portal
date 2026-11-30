@@ -19,9 +19,7 @@ final class PMP_Portal {
 
     public static function render_route() {
         if (!get_query_var('pmp_portal')) { return; }
-        if (!is_user_logged_in() && isset($_POST['pmp_login'])) {
-            self::login();
-        }
+        if (!is_user_logged_in() && isset($_POST['pmp_login'])) { self::login(); }
         status_header(200);
         nocache_headers();
         self::render_app();
@@ -30,6 +28,7 @@ final class PMP_Portal {
 
     private static function login() {
         if (!isset($_POST['pmp_login_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pmp_login_nonce'])), 'pmp_login')) {
+            $GLOBALS['pmp_login_error'] = 'Güvenlik doğrulaması başarısız. Sayfayı yenileyip tekrar deneyin.';
             return;
         }
         $creds = array(
@@ -39,15 +38,21 @@ final class PMP_Portal {
         );
         $user = wp_signon($creds, is_ssl());
         if (!is_wp_error($user)) {
+            if (!user_can($user, 'pmp_access_portal')) {
+                wp_logout();
+                $GLOBALS['pmp_login_error'] = 'Bu kullanıcıya PANO MEDYA Portal erişim yetkisi verilmemiş.';
+                return;
+            }
             wp_safe_redirect(home_url('/takip/'));
             exit;
         }
-        $GLOBALS['pmp_login_error'] = $user->get_error_message();
+        $GLOBALS['pmp_login_error'] = 'Kullanıcı adı veya şifre hatalı.';
     }
 
     private static function render_app() {
         $settings = get_option('pmp_settings', array());
         $logo = !empty($settings['logo_url']) ? $settings['logo_url'] : '';
+        $logged_in = is_user_logged_in() && current_user_can('pmp_access_portal');
         ?><!doctype html>
         <html lang="tr"><head>
         <meta charset="<?php bloginfo('charset'); ?>">
@@ -58,12 +63,11 @@ final class PMP_Portal {
         <link rel="stylesheet" href="<?php echo esc_url(PMP_URL . 'assets/css/portal.css?ver=' . PMP_VERSION); ?>">
         </head><body class="pmp-body">
         <main class="pmp-shell">
-        <?php if (!is_user_logged_in()) : ?>
+        <?php if (!$logged_in) : ?>
             <section class="pmp-login">
                 <?php if ($logo) : ?><img class="pmp-logo" src="<?php echo esc_url($logo); ?>" alt="PANO MEDYA"><?php else : ?><div class="pmp-wordmark">PANO <span>MEDYA</span></div><?php endif; ?>
-                <p class="pmp-kicker">İŞLETME YÖNETİM PORTALI</p>
-                <h1>Hoş geldiniz</h1>
-                <?php if (!empty($GLOBALS['pmp_login_error'])) : ?><div class="pmp-error"><?php echo wp_kses_post($GLOBALS['pmp_login_error']); ?></div><?php endif; ?>
+                <p class="pmp-kicker">İŞLETME YÖNETİM PORTALI</p><h1>Hoş geldiniz</h1>
+                <?php if (!empty($GLOBALS['pmp_login_error'])) : ?><div class="pmp-error"><?php echo esc_html($GLOBALS['pmp_login_error']); ?></div><?php elseif (is_user_logged_in()) : ?><div class="pmp-error">Bu kullanıcı portal erişim yetkisine sahip değil.</div><?php endif; ?>
                 <form method="post">
                     <?php wp_nonce_field('pmp_login', 'pmp_login_nonce'); ?>
                     <label>Kullanıcı adı<input name="username" autocomplete="username" required></label>
@@ -77,19 +81,38 @@ final class PMP_Portal {
                 <div><?php if ($logo) : ?><img class="pmp-header-logo" src="<?php echo esc_url($logo); ?>" alt="PANO MEDYA"><?php else : ?><strong>PANO <span>MEDYA</span></strong><?php endif; ?><small>YÖNETİM PORTALI</small></div>
                 <div class="pmp-user"><?php echo esc_html(wp_get_current_user()->display_name); ?> · <a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>">Çıkış</a></div>
             </header>
-            <nav class="pmp-nav">
-                <a class="active" href="#overview">Genel Bakış</a><a href="#calendar">Takvim</a><a href="#customers">Müşteriler</a><a href="#finance">Kasa</a><a href="#staff">Personel</a>
-            </nav>
-            <section id="overview" class="pmp-welcome"><p class="pmp-kicker">PANO MEDYA · YÖNETİM</p><h1>İşlerinizi tek merkezden yönetin.</h1><p>Takvim, müşteri, organizasyon ve finans modülleri bu portalda bir araya gelecek.</p></section>
+            <nav class="pmp-nav"><a class="active" href="#overview">Genel Bakış</a><a href="#calendar">Takvim</a><a href="#customers">Müşteriler</a><a href="#finance">Kasa</a><a href="#staff">Personel</a></nav>
+            <section id="overview" class="pmp-welcome"><p class="pmp-kicker">PANO MEDYA · YÖNETİM</p><h1>İşlerinizi tek merkezden yönetin.</h1><p>Çekim planları ve organizasyonlarınızı takvim üzerinden takip edin.</p></section>
             <section class="pmp-grid">
-                <article class="pmp-card"><span>AKTİF MÜŞTERİ</span><strong>—</strong><small>Müşteri kayıt modülü sıradaki aşamada</small></article>
-                <article class="pmp-card"><span>YAKLAŞAN ÇEKİMLER</span><strong>—</strong><small>Takvim modülü sıradaki aşamada</small></article>
+                <article class="pmp-card"><span>AKTİF MÜŞTERİ</span><strong>—</strong><small>Müşteri modülü geliştirme aşamasında</small></article>
+                <article class="pmp-card"><span>YAKLAŞAN ÇEKİMLER</span><strong id="pmp-upcoming-count">—</strong><small>Takvim kayıtlarından hesaplanır</small></article>
                 <article class="pmp-card"><span>TAHSİLAT</span><strong>₺ —</strong><small>Finans modülü sıradaki aşamada</small></article>
                 <article class="pmp-card"><span>PERSONEL GÖREVLERİ</span><strong>—</strong><small>Görevlendirme modülü sıradaki aşamada</small></article>
             </section>
-            <section class="pmp-card pmp-next"><h2>Portal altyapısı hazırlandı</h2><p>İlk sürümde güvenli giriş ve temel veri tabloları oluşturuldu. Sonraki geliştirme adımında takvim ekranı ve etkinlik kayıtları eklenecek.</p></section>
+            <section id="calendar" class="pmp-calendar pmp-card">
+                <div class="pmp-section-head"><div><p class="pmp-kicker">PLANLAMA</p><h2>Etkinlik Takvimi</h2></div><button type="button" class="pmp-primary" id="pmp-add-event">+ Etkinlik Ekle</button></div>
+                <div class="pmp-calendar-toolbar"><button type="button" id="pmp-prev-month" aria-label="Önceki ay">‹</button><strong id="pmp-month-label">Takvim yükleniyor</strong><button type="button" id="pmp-next-month" aria-label="Sonraki ay">›</button><button type="button" class="pmp-today" id="pmp-today">Bugün</button></div>
+                <div class="pmp-calendar-grid" id="pmp-calendar-grid"></div>
+                <div class="pmp-event-list"><h3>Seçili Ayın Etkinlikleri</h3><div id="pmp-event-list"><p class="pmp-muted">Etkinlikler yükleniyor…</p></div></div>
+                <div id="pmp-calendar-message" class="pmp-message" aria-live="polite"></div>
+            </section>
+            <section class="pmp-card pmp-coming"><h2>Sonraki geliştirme adımları</h2><p>Müşteri dosyaları, tahsilat-gider kayıtları ve personel görevlendirmeleri takvim kayıtlarıyla ilişkilendirilecek.</p></section>
+            <div class="pmp-modal" id="pmp-event-modal" aria-hidden="true">
+                <div class="pmp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmp-modal-title">
+                    <div class="pmp-section-head"><h2 id="pmp-modal-title">Yeni Etkinlik</h2><button type="button" class="pmp-close" id="pmp-close-modal" aria-label="Kapat">×</button></div>
+                    <form id="pmp-event-form">
+                        <label>Etkinlik başlığı<input name="title" required maxlength="190" placeholder="Örn. Dış çekim - Ayşe & Mehmet"></label>
+                        <div class="pmp-form-row"><label>Etkinlik türü<select name="event_type"><option value="wedding">Düğün</option><option value="outdoor">Dış çekim</option><option value="salon">Anlaşmalı salon çekimi</option><option value="clip">Klip çekimi</option><option value="delivery">Albüm / baskı teslimi</option><option value="meeting">Müşteri görüşmesi</option><option value="payment">Ödeme günü</option><option value="other">Diğer</option></select></label><label>Başlangıç<input type="datetime-local" name="starts_at" required></label></div>
+                        <label>Bitiş (isteğe bağlı)<input type="datetime-local" name="ends_at"></label>
+                        <label>Konum / salon<input name="venue" maxlength="190" placeholder="Çekim yeri veya salon"></label>
+                        <label>Notlar<textarea name="notes" rows="3"></textarea></label>
+                        <button type="submit" class="pmp-primary">Etkinliği Kaydet</button>
+                    </form>
+                </div>
+            </div>
         <?php endif; ?>
         </main>
+        <?php if ($logged_in) : ?><script>window.PMP_PORTAL = <?php echo wp_json_encode(array('ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('pmp_calendar'), 'month' => current_time('Y-m'))); ?>;</script><?php endif; ?>
         <script src="<?php echo esc_url(PMP_URL . 'assets/js/portal.js?ver=' . PMP_VERSION); ?>" defer></script>
         </body></html><?php
     }
