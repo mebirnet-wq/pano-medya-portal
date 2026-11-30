@@ -1,0 +1,100 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+final class PMP_Database {
+    public static function activate() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $collate = $wpdb->get_charset_collate();
+        $p = $wpdb->prefix . 'pmp_';
+
+        $sql = array();
+        $sql[] = "CREATE TABLE {$p}customers (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            couple_name VARCHAR(190) NOT NULL,
+            phone VARCHAR(40) NOT NULL DEFAULT '',
+            partner_phone VARCHAR(40) NOT NULL DEFAULT '',
+            email VARCHAR(190) NOT NULL DEFAULT '',
+            wedding_date DATE NULL,
+            package_name VARCHAR(190) NOT NULL DEFAULT '',
+            contract_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+            notes LONGTEXT NULL,
+            status VARCHAR(30) NOT NULL DEFAULT 'active',
+            created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY wedding_date (wedding_date),
+            KEY status (status)
+        ) {$collate};";
+
+        $sql[] = "CREATE TABLE {$p}events (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            title VARCHAR(190) NOT NULL,
+            event_type VARCHAR(40) NOT NULL DEFAULT 'meeting',
+            starts_at DATETIME NOT NULL,
+            ends_at DATETIME NULL,
+            venue VARCHAR(190) NOT NULL DEFAULT '',
+            notes LONGTEXT NULL,
+            status VARCHAR(30) NOT NULL DEFAULT 'planned',
+            created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY starts_at (starts_at),
+            KEY customer_id (customer_id),
+            KEY event_type (event_type)
+        ) {$collate};";
+
+        $sql[] = "CREATE TABLE {$p}finance (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            event_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            direction VARCHAR(10) NOT NULL,
+            category VARCHAR(60) NOT NULL DEFAULT 'other',
+            title VARCHAR(190) NOT NULL,
+            amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+            transaction_date DATE NOT NULL,
+            payment_method VARCHAR(30) NOT NULL DEFAULT 'cash',
+            notes TEXT NULL,
+            created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY transaction_date (transaction_date),
+            KEY customer_id (customer_id),
+            KEY direction (direction)
+        ) {$collate};";
+
+        $sql[] = "CREATE TABLE {$p}staff (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            full_name VARCHAR(190) NOT NULL,
+            phone VARCHAR(40) NOT NULL DEFAULT '',
+            staff_role VARCHAR(40) NOT NULL DEFAULT 'external',
+            payment_type VARCHAR(30) NOT NULL DEFAULT 'per_job',
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            notes TEXT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY user_id (user_id),
+            KEY active (active)
+        ) {$collate};";
+
+        $sql[] = "CREATE TABLE {$p}assignments (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            event_id BIGINT UNSIGNED NOT NULL,
+            staff_id BIGINT UNSIGNED NOT NULL,
+            agreed_payment DECIMAL(12,2) NOT NULL DEFAULT 0,
+            payment_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            notes TEXT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY event_id (event_id),
+            KEY staff_id (staff_id)
+        ) {$collate};";
+
+        foreach ($sql as $statement) { dbDelta($statement); }
+        update_option('pmp_db_version', PMP_VERSION);
+        flush_rewrite_rules();
+    }
+}
