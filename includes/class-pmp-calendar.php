@@ -1,0 +1,89 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+final class PMP_Calendar {
+    public static function init() {
+        add_action('wp_ajax_pmp_events_list', array(__CLASS__, 'list_events'));
+        add_action('wp_ajax_pmp_event_save', array(__CLASS__, 'save_event'));
+        add_action('wp_ajax_pmp_event_delete', array(__CLASS__, 'delete_event'));
+    }
+
+    private static function allowed() {
+        return is_user_logged_in() && current_user_can('pmp_access_portal');
+    }
+
+    private static function verify_request() {
+        if (!self::allowed()) {
+            wp_send_json_error(array('message' => 'Bu işlem için yetkiniz bulunmuyor.'), 403);
+        }
+        check_ajax_referer('pmp_calendar', 'nonce');
+    }
+
+    public static function list_events() {
+        self::verify_request();
+        global $wpdb;
+        $month = isset($_POST['month']) ? sanitize_text_field(wp_unslash($_POST['month'])) : '';
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            wp_send_json_error(array('message' => 'Geçersiz ay bilgisi.'), 400);
+        }
+        $start = $month . '-01 00:00:00';
+        $end = gmdate('Y-m-d H:i:s', strtotime($start . ' +1 month'));
+        $table = $wpdb->prefix . 'pmp_events';
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT id, customer_id, title, event_type, starts_at, ends_at, venue, status FROM {$table} WHERE starts_at >= %s AND starts_at < %s ORDER BY starts_at ASC",
+            $start, $end
+        ), ARRAY_A);
+        wp_send_json_success(array('events' => $rows ? $rows : array()));
+    }
+
+    public static function save_event() {
+        self::verify_request();
+        global $wpdb;
+        $title = isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '';
+        $type = isset($_POST['event_type']) ? sanitize_key(wp_unslash($_POST['event_type'])) : 'meeting';
+        $starts = isset($_POST['starts_at']) ? sanitize_text_field(wp_unslash($_POST['starts_at'])) : '';
+        $ends = isset($_POST['ends_at']) ? sanitize_text_field(wp_unslash($_POST['ends_at'])) : '';
+        $venue = isset($_POST['venue']) ? sanitize_text_field(wp_unslash($_POST['venue'])) : '';
+        $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+        $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
+        $allowed_types = array('wedding','outdoor','salon','clip','delivery','meeting','payment','other');
+        if ($title === '' || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $starts) || !in_array($type, $allowed_types, true)) {
+            wp_send_json_error(array('message' => 'Başlık, geçerli tarih ve etkinlik türü zorunludur.'), 400);
+        }
+        $start_mysql = str_replace('T', ' ', $starts) . ':00';
+        $end_mysql = null;
+        if ($ends !== '') {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $ends) || $ends < $starts) {
+                wp_send_json_error(array('message' => 'Bitiş tarihi başlangıç tarihinden önce olamaz.'), 400);
+            }
+            $end_mysql = str_replace('T', ' ', $ends) . ':00';
+        }
+        $table = $wpdb->prefix . 'pmp_events';
+        $ok = $wpdb->insert($table, array(
+            'customer_id' => $customer_id,
+            'title' => $title,
+            'event_type' => $type,
+            'starts_at' => $start_mysql,
+            'ends_at' => $end_mysql,
+            'venue' => $venue,
+            'notes' => $notes,
+            'status' => 'planned',
+            'created_by' => get_current_user_id(),
+            'created_at' => current_time('mysql')
+        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
+        if (!$ok) {
+            wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
+        }
+        wp_send_json_success(array('id' => (int) $wpdb->insert_id, 'message' => 'Etkinlik takvime eklendi.'));
+    }
+
+    public static function delete_event() {
+        self::verify_request();
+        global $wpdb;
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        if (!$id) { wp_send_json_error(array('message' => 'Geçersiz kayıt.'), 400); }
+        $deleted = $wpdb->delete($wpdb->prefix . 'pmp_events', array('id' => $id), array('%d'));
+        if (!$deleted) { wp_send_json_error(array('message' => 'Kayıt bulunamadı veya silinemedi.'), 404); }
+        wp_send_json_success(array('message' => 'Etkinlik silindi.'));
+    }
+}
