@@ -17,14 +17,14 @@ final class PMP_Assignments {
     public static function options() {
         self::verify_request();
         global $wpdb;
-        $events=$wpdb->get_results("SELECT id,title,starts_at,ends_at FROM {$wpdb->prefix}pmp_events WHERE starts_at >= %s ORDER BY starts_at ASC LIMIT 250", ARRAY_A);
+        $events=$wpdb->get_results($wpdb->prepare("SELECT id,title,starts_at,ends_at FROM {$wpdb->prefix}pmp_events WHERE starts_at >= %s ORDER BY starts_at ASC LIMIT 250", current_time("mysql")), ARRAY_A);
         $staff=$wpdb->get_results("SELECT id,full_name,staff_role FROM {$wpdb->prefix}pmp_staff WHERE active=1 ORDER BY full_name ASC LIMIT 300",ARRAY_A);
         wp_send_json_success(array('events'=>$events?$events:array(),'staff'=>$staff?$staff:array()));
     }
     public static function list_assignments() {
         self::verify_request();
         global $wpdb;
-        $rows=$wpdb->get_results("SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,e.title AS event_title,e.starts_at,e.ends_at,e.venue,s.full_name,s.staff_role FROM {$wpdb->prefix}assignments a INNER JOIN {$wpdb->prefix}events e ON e.id=a.event_id INNER JOIN {$wpdb->prefix}staff s ON s.id=a.staff_id ORDER BY e.starts_at DESC,a.id DESC LIMIT 300",ARRAY_A);
+        $rows=$wpdb->get_results("SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,e.title AS event_title,e.starts_at,e.ends_at,e.venue,s.full_name,s.staff_role FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}events e ON e.id=a.event_id INNER JOIN {$wpdb->prefix}staff s ON s.id=a.staff_id ORDER BY e.starts_at DESC,a.id DESC LIMIT 300",ARRAY_A);
         wp_send_json_success(array('assignments'=>$rows?$rows:array()));
     }
     public static function save_assignment() {
@@ -47,7 +47,7 @@ final class PMP_Assignments {
         if($conflict){wp_send_json_error(array('message'=>'Personelin bu saat aralığında başka bir görevi var. Çakışmayı çözmeden atama yapılamaz.'),409);}
         $existing=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}assignments WHERE event_id=%d AND staff_id=%d",$event_id,$staff_id));
         if($existing){
-            $ok=$wpdb->update($wpdb->prefix.'assignments',array('agreed_payment'=>$amount,'notes'=>$notes),array('id'=>$existing),array('%f','%s'),array('%d'));
+            $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('agreed_payment'=>$amount,'notes'=>$notes),array('id'=>$existing),array('%f','%s'),array('%d'));
             $id=(int)$existing;
         }else{
             $ok=$wpdb->insert($wpdb->prefix.'assignments',array('event_id'=>$event_id,'staff_id'=>$staff_id,'agreed_payment'=>$amount,'payment_status'=>'pending','notes'=>$notes,'created_at'=>current_time('mysql')),array('%d','%d','%f','%s','%s','%s'));
