@@ -87,7 +87,7 @@ final class PMP_Calendar {
             'status' => 'planned',
             'created_by' => get_current_user_id(),
             'created_at' => current_time('mysql')
-        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
+        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
         if (!$ok) {
             wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
         }
