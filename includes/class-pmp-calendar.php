@@ -58,6 +58,13 @@ final class PMP_Calendar {
             }
             $end_mysql = str_replace('T', ' ', $ends) . ':00';
         }
+        if ($customer_id) {
+            $customer_table = $wpdb->prefix . 'pmp_customers';
+            $valid_customer = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$customer_table} WHERE id = %d AND status = 'active'", $customer_id));
+            if (!$valid_customer) {
+                wp_send_json_error(array('message' => 'Seçilen müşteri bulunamadı veya arşivlenmiş.'), 400);
+            }
+        }
         $table = $wpdb->prefix . 'pmp_events';
         $ok = $wpdb->insert($table, array(
             'customer_id' => $customer_id,
