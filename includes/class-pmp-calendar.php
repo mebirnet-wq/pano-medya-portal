@@ -32,7 +32,7 @@ final class PMP_Calendar {
         $end = gmdate('Y-m-d H:i:s', strtotime($start . ' +1 month'));
         $table = $wpdb->prefix . 'pmp_events';
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, customer_id, title, event_type, starts_at, ends_at, venue, city, district, address, contact_name, contact_phone, status FROM {$table} WHERE starts_at >= %s AND starts_at < %s ORDER BY starts_at ASC",
+            "SELECT e.id, e.customer_id, e.title, e.event_type, e.starts_at, e.ends_at, e.venue, e.city, e.district, e.address, e.contact_name, e.contact_phone, e.status, c.couple_name FROM {$table} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.starts_at >= %s AND e.starts_at < %s ORDER BY e.starts_at ASC",
             $start, $end
         ), ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
