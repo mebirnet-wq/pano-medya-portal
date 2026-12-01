@@ -168,3 +168,27 @@ body[data-page="overview"] .pmp-coming{display:none}
     width:100%;max-width:100%;margin-left:0;margin-right:0;
   }
 }
+
+
+/* Event form modal: keep the top of long forms visible on desktop and allow
+   the dialog itself to scroll within the viewport. */
+.pmp-modal.is-open{
+  align-items:flex-start;
+  padding:20px;
+  overflow-y:auto;
+}
+.pmp-modal-panel{
+  max-height:calc(100vh - 40px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  margin-top:0;
+  margin-bottom:auto;
+}
+@supports (height: 100dvh){
+  .pmp-modal-panel{max-height:calc(100dvh - 40px)}
+}
+@media(max-width:600px){
+  .pmp-modal.is-open{padding:10px;}
+  .pmp-modal-panel{max-height:calc(100vh - 20px);padding:18px;}
+  @supports (height: 100dvh){.pmp-modal-panel{max-height:calc(100dvh - 20px)}}
+}
