@@ -48,7 +48,7 @@ final class PMP_Finance {
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
         $event_id = isset($_POST['event_id']) ? absint($_POST['event_id']) : 0;
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
-        $categories = array('customer_payment','print','staff','travel','salon','equipment','rent','marketing','other');
+        $categories = array('customer_payment','print','staff','travel','accommodation','food','salon','equipment','rent','marketing','other');
         $methods = array('cash','bank','card','transfer','other');
         if (!in_array($direction, array('income','expense'), true) || !in_array($category, $categories, true) || !in_array($method, $methods, true) || $title === '' || $amount <= 0 || $amount > 999999999 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
             wp_send_json_error(array('message' => 'İşlem türü, açıklama, tutar ve geçerli tarih zorunludur.'), 400);
