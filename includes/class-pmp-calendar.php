@@ -146,7 +146,7 @@ final class PMP_Calendar {
             $ok = $wpdb->insert($table, $record);
             $saved_id = (int) $wpdb->insert_id;
             $success_message = 'Organizasyon takvime eklendi.';
-            if ($initial_deposit > 0) {
+            if ($initial_deposit > 0 && $ok !== false && $saved_id > 0) {
                 $deposit_ok = $wpdb->insert($wpdb->prefix . 'pmp_finance', array(
                     'customer_id' => $customer_id, 'event_id' => $saved_id, 'direction' => 'income',
                     'category' => 'customer_payment', 'title' => 'Organizasyon kaporası', 'amount' => $initial_deposit,
