@@ -54,10 +54,11 @@ final class PMP_Customers {
         $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
         $partner_phone = isset($_POST['partner_phone']) ? sanitize_text_field(wp_unslash($_POST['partner_phone'])) : '';
         $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
-        $wedding = isset($_POST['wedding_date']) ? sanitize_text_field(wp_unslash($_POST['wedding_date'])) : '';
-        $venue = isset($_POST['venue']) ? sanitize_text_field(wp_unslash($_POST['venue'])) : '';
-        $package = isset($_POST['package_name']) ? sanitize_text_field(wp_unslash($_POST['package_name'])) : '';
-        $total = isset($_POST['contract_total']) ? (float) str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : 0;
+        $legacy = $id ? $wpdb->get_row($wpdb->prepare("SELECT wedding_date, venue, package_name, contract_total FROM {$wpdb->prefix}pmp_customers WHERE id=%d", $id), ARRAY_A) : array();
+        $wedding = isset($_POST['wedding_date']) ? sanitize_text_field(wp_unslash($_POST['wedding_date'])) : (!empty($legacy['wedding_date']) ? $legacy['wedding_date'] : '');
+        $venue = isset($_POST['venue']) ? sanitize_text_field(wp_unslash($_POST['venue'])) : (!empty($legacy['venue']) ? $legacy['venue'] : '');
+        $package = isset($_POST['package_name']) ? sanitize_text_field(wp_unslash($_POST['package_name'])) : (!empty($legacy['package_name']) ? $legacy['package_name'] : '');
+        $total = isset($_POST['contract_total']) ? (float) str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : (isset($legacy['contract_total']) ? (float) $legacy['contract_total'] : 0);
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
         if (($type === 'corporate' && $company_name === '') || ($type === 'individual' && $full_name === '' && $bride === '' && $groom === '')) {
             wp_send_json_error(array('message' => $type === 'corporate' ? 'Firma adı zorunludur.' : 'Müşteri adı zorunludur.'), 400);
