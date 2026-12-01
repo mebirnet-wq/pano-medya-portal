@@ -34,8 +34,9 @@ final class PMP_Customers {
         if (!$customer) { wp_send_json_error(array('message'=>'Müşteri kaydı bulunamadı.'),404); }
         $events = $wpdb->get_results($wpdb->prepare("SELECT id,title,event_type,starts_at,ends_at,venue,city,district,address,contact_name,contact_phone,status FROM {$wpdb->prefix}pmp_events WHERE customer_id=%d ORDER BY starts_at DESC LIMIT 100",$id),ARRAY_A);
         $transactions = $wpdb->get_results($wpdb->prepare("SELECT id,direction,category,title,amount,transaction_date,payment_method,notes FROM {$wpdb->prefix}pmp_finance WHERE customer_id=%d ORDER BY transaction_date DESC,id DESC LIMIT 100",$id),ARRAY_A);
+        $files = $wpdb->get_results($wpdb->prepare("SELECT id,original_name,file_size,category,notes,created_at FROM {$wpdb->prefix}pmp_customer_files WHERE customer_id=%d ORDER BY created_at DESC,id DESC LIMIT 100",$id),ARRAY_A);
         $paid = (float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM {$wpdb->prefix}pmp_finance WHERE customer_id=%d AND direction='income' AND category='customer_payment'",$id));
-        wp_send_json_success(array('customer'=>$customer,'events'=>$events?$events:array(),'transactions'=>$transactions?$transactions:array(),'paid'=>$paid,'balance'=>max(0,(float)$customer['contract_total']-$paid)));
+        wp_send_json_success(array('customer'=>$customer,'events'=>$events?$events:array(),'transactions'=>$transactions?$transactions:array(),'files'=>$files?$files:array(),'paid'=>$paid,'balance'=>max(0,(float)$customer['contract_total']-$paid)));
     }
 
     public static function save_customer() {
