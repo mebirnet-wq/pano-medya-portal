@@ -35,3 +35,8 @@
 
 /* Business finance dashboard */
 .pmp-finance-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 14px}.pmp-finance-toolbar label{display:grid;gap:6px;color:var(--pmp-muted);font-size:11px}.pmp-finance-toolbar select{min-width:170px;padding:10px 12px;border:1px solid var(--pmp-line);border-radius:8px;background:#171615;color:var(--pmp-cream);font:inherit}.pmp-finance-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.pmp-finance-kpis article{min-height:105px}.pmp-finance-kpis article:nth-child(4) strong{color:#e4c58f}.pmp-finance-kpis article:nth-child(5) strong{color:#e19a8b}.pmp-finance-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.pmp-finance-subpanel{min-width:0;padding:17px;border:1px solid var(--pmp-line);border-radius:11px;background:#201e1b}.pmp-finance-subpanel h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--pmp-gold)}.pmp-finance-transactions{margin-top:14px}.pmp-finance-subpanel .pmp-finance-row:first-child{border-top:0}@media(max-width:850px){.pmp-finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.pmp-finance-columns{grid-template-columns:1fr}.pmp-finance-kpis{grid-template-columns:1fr 1fr}.pmp-finance-kpis article{padding:12px;min-height:95px}.pmp-finance-kpis article strong{font-size:17px}.pmp-finance-toolbar label{flex:1}.pmp-finance-toolbar select{width:100%;min-width:0}}
+
+/* PANO MEDYA brand logo: responsive sizing */
+.pmp-login .pmp-logo{width:auto;max-width:min(230px,100%);max-height:110px;object-fit:contain}
+.pmp-header-logo{display:block;width:auto;max-width:170px;max-height:58px;object-fit:contain}
+@media(max-width:560px){.pmp-header-logo{max-width:132px;max-height:46px}.pmp-login .pmp-logo{max-width:190px;max-height:88px}}
