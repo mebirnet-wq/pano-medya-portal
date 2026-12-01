@@ -48,6 +48,7 @@ final class PMP_Customers {
         $company_name = isset($_POST['company_name']) ? sanitize_text_field(wp_unslash($_POST['company_name'])) : '';
         $tax_office = isset($_POST['tax_office']) ? sanitize_text_field(wp_unslash($_POST['tax_office'])) : '';
         $tax_number = isset($_POST['tax_number']) ? sanitize_text_field(wp_unslash($_POST['tax_number'])) : '';
+        $contact_person = isset($_POST['contact_person']) ? sanitize_text_field(wp_unslash($_POST['contact_person'])) : '';
         $bride = isset($_POST['bride_name']) ? sanitize_text_field(wp_unslash($_POST['bride_name'])) : '';
         $groom = isset($_POST['groom_name']) ? sanitize_text_field(wp_unslash($_POST['groom_name'])) : '';
         $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
@@ -72,13 +73,13 @@ final class PMP_Customers {
         }
         $couple = $type === 'corporate' ? $company_name : ($full_name !== '' ? $full_name : trim($bride . ($bride && $groom ? ' & ' : '') . $groom));
         $data = array(
-            'couple_name' => $couple, 'customer_type' => $type, 'full_name' => $full_name, 'company_name' => $company_name, 'tax_office' => $tax_office, 'tax_number' => $tax_number, 'bride_name' => $type === 'individual' ? $bride : '', 'groom_name' => $type === 'individual' ? $groom : '',
+            'couple_name' => $couple, 'customer_type' => $type, 'full_name' => $full_name, 'company_name' => $company_name, 'tax_office' => $tax_office, 'tax_number' => $tax_number, 'contact_person' => $contact_person, 'bride_name' => $type === 'individual' ? $bride : '', 'groom_name' => $type === 'individual' ? $groom : '',
             'phone' => $phone, 'partner_phone' => $partner_phone, 'email' => $email,
             'wedding_date' => $wedding !== '' ? $wedding : null, 'venue' => $venue,
             'package_name' => $package, 'contract_total' => $total, 'notes' => $notes,
             'updated_at' => current_time('mysql')
         );
-        $formats = array('%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%f','%s','%s');
+        $formats = array('%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%f','%s','%s');
         $table = $wpdb->prefix . 'pmp_customers';
         if ($id) {
             $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id = %d AND status = 'active'", $id));
