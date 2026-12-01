@@ -139,3 +139,32 @@ body[data-page="overview"] .pmp-coming{display:none}
 .pmp-event-row{padding:16px 0;gap:14px}
 .pmp-agenda-card{min-height:76px}
 @media(max-width:600px){.pmp-calendar-grid{grid-auto-rows:minmax(88px,auto);gap:4px}.pmp-day{min-height:88px;padding:7px;gap:5px}.pmp-day i{font-size:9px;padding:3px 5px}}
+
+
+/* Layout correction: prevent desktop dashboard from expanding beyond viewport.
+   The left navigation occupies 205px; reserve that space inside the content width. */
+@media (min-width:701px){
+  .pmp-shell{width:100%;max-width:1500px;margin-left:auto;margin-right:auto;overflow-x:clip}
+  #pmp-home-page,
+  .pmp-customers,
+  .pmp-staff,
+  .pmp-assignments,
+  .pmp-finance,
+  .pmp-calendar,
+  .pmp-coming{
+    width:calc(100% - 225px);
+    max-width:calc(100% - 225px);
+    margin-left:225px;
+    margin-right:0;
+    box-sizing:border-box;
+  }
+  #pmp-home-page{width:calc(100% - 225px);max-width:calc(100% - 225px)}
+  #pmp-home-page #calendar{width:100%;max-width:100%;margin-left:0}
+  .pmp-nav{position:fixed;left:max(18px,calc((100vw - 1500px)/2));right:auto;top:142px}
+}
+@media (max-width:700px){
+  .pmp-shell{width:100%;overflow-x:clip}
+  #pmp-home-page,.pmp-customers,.pmp-staff,.pmp-assignments,.pmp-finance,.pmp-calendar,.pmp-coming{
+    width:100%;max-width:100%;margin-left:0;margin-right:0;
+  }
+}
