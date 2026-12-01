@@ -114,11 +114,12 @@ final class PMP_Calendar {
         }
         if ($type === 'salon_org' && !$salon_id) { wp_send_json_error(array('message' => 'Salon organizasyonu için salon seçmelisiniz.'), 400); }
         $conflict_override = !empty($_POST['conflict_override']) ? 1 : 0;
-        if ($type === 'salon_org' && $salon_id && $end_mysql) {
+        if ($type === 'salon_org' && $salon_id) {
+            $conflict_end_mysql = $end_mysql ? $end_mysql : date('Y-m-d H:i:s', strtotime($start_mysql . ' +2 hours'));
             $event_id_for_check = isset($_POST['id']) ? absint($_POST['id']) : 0;
             $salon_conflict = $wpdb->get_row($wpdb->prepare(
                 "SELECT id,title,starts_at,ends_at FROM {$wpdb->prefix}pmp_events WHERE salon_id=%d AND event_type='salon_org' AND id<>%d AND starts_at < %s AND COALESCE(ends_at,DATE_ADD(starts_at,INTERVAL 2 HOUR)) > %s LIMIT 1",
-                $salon_id, $event_id_for_check, $end_mysql, $start_mysql
+                $salon_id, $event_id_for_check, $conflict_end_mysql, $start_mysql
             ), ARRAY_A);
             if ($salon_conflict && (!$conflict_override || !current_user_can('manage_options'))) {
                 wp_send_json_error(array('message'=>'Bu salonda seçilen saatlerle çakışan başka bir organizasyon var: '.$salon_conflict['title'].' ('.mysql2date('d.m.Y H:i', $salon_conflict['starts_at']).'). Yetkili kullanıcı onayı gerekir.'),409);
