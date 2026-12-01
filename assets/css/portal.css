@@ -130,3 +130,11 @@ body[data-page="overview"] .pmp-coming{display:none}
 .pmp-detail-row .pmp-secondary{border:1px solid var(--pmp-line);border-radius:7px;padding:8px 10px;background:#302b26;color:var(--pmp-cream);font-size:11px;cursor:pointer;white-space:nowrap}
 .pmp-detail-row button:disabled{opacity:.55;cursor:wait}
 @media(max-width:650px){.pmp-detail-row:has(input[type="number"]){grid-template-columns:minmax(0,1fr) minmax(95px,120px)}.pmp-detail-row:has(input[type="number"]) .pmp-secondary,.pmp-detail-row:has(input[type="number"]) .pmp-assignment-status{justify-self:start}}
+
+/* Larger calendar cells and clearer event density */
+.pmp-calendar-grid{grid-auto-rows:minmax(126px,auto);gap:9px}
+.pmp-day{min-height:126px;padding:11px;display:flex;flex-direction:column;gap:8px}
+.pmp-day i{display:inline-flex;align-self:flex-start;margin-top:3px;padding:4px 7px;border-radius:6px;background:#c9a66b18;color:var(--pmp-gold);font-size:11px;line-height:1.4;white-space:normal}
+.pmp-event-row{padding:16px 0;gap:14px}
+.pmp-agenda-card{min-height:76px}
+@media(max-width:600px){.pmp-calendar-grid{grid-auto-rows:minmax(88px,auto);gap:4px}.pmp-day{min-height:88px;padding:7px;gap:5px}.pmp-day i{font-size:9px;padding:3px 5px}}
