@@ -100,6 +100,7 @@
 /* Separate application pages: homepage focuses on calendar and upcoming events */
 .pmp-page{display:none}
 body[data-page="customers"] #customers,
+body[data-page="salons"] #salons,
 body[data-page="assignments"] #assignments,
 body[data-page="finance"] #finance,
 body[data-page="staff"] #staff{display:block}
