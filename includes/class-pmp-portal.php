@@ -78,10 +78,12 @@ final class PMP_Portal {
             </section>
         <?php else : ?>
             <header class="pmp-header">
-                <div><?php if ($logo) : ?><img class="pmp-header-logo" src="<?php echo esc_url($logo); ?>" alt="PANO MEDYA"><?php else : ?><strong>PANO <span>MEDYA</span></strong><?php endif; ?><small>YÖNETİM PORTALI</small></div>
-                <div class="pmp-user"><?php echo esc_html(wp_get_current_user()->display_name); ?> · <a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>">Çıkış</a></div>
+                <a class="pmp-home-link" href="#overview" aria-label="Ana sayfa"><span aria-hidden="true">⌂</span></a>
+                <div class="pmp-brand-center"><?php if ($logo) : ?><img class="pmp-header-logo" src="<?php echo esc_url($logo); ?>" alt="PANO MEDYA"><?php else : ?><strong>PANO <span>MEDYA</span></strong><?php endif; ?><small>YÖNETİM PORTALI</small></div>
+                <div class="pmp-user"><span class="pmp-user-name"><?php echo esc_html(wp_get_current_user()->display_name); ?></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>">Çıkış</a></div>
+                <button type="button" class="pmp-menu-toggle" id="pmp-menu-toggle" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span><span></span></button>
             </header>
-            <nav class="pmp-nav"><a class="active" href="#overview">Genel Bakış</a><a href="#calendar">Takvim</a><a href="#customers">Müşteriler</a><a href="#assignments">Görevlendirme</a><a href="#finance">Muhasebe</a><a href="#staff">Personel</a></nav>
+            <nav class="pmp-nav" id="pmp-main-nav" aria-label="Ana menü"><a class="active" href="#overview"><span>⌂</span> Genel Bakış</a><a href="#calendar"><span>▦</span> Haftalık Program</a><a href="#customers"><span>♙</span> Müşteriler</a><a href="#assignments"><span>✓</span> Görevlendirme</a><a href="#finance"><span>₺</span> Muhasebe</a><a href="#staff"><span>♧</span> Personel</a></nav>
             <section id="overview" class="pmp-welcome"><p class="pmp-kicker">PANO MEDYA · YÖNETİM</p><h1>İşlerinizi tek merkezden yönetin.</h1><p>Çekim planları ve organizasyonlarınızı takvim üzerinden takip edin.</p></section>
             <section class="pmp-grid">
                 <article class="pmp-card"><span>AKTİF MÜŞTERİ</span><strong>—</strong><small>Müşteri modülü geliştirme aşamasında</small></article>
