@@ -11,6 +11,11 @@ final class PMP_Database {
         $sql[] = "CREATE TABLE {$p}customers (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             couple_name VARCHAR(190) NOT NULL,
+            customer_type VARCHAR(20) NOT NULL DEFAULT 'individual',
+            full_name VARCHAR(190) NOT NULL DEFAULT '',
+            company_name VARCHAR(190) NOT NULL DEFAULT '',
+            tax_office VARCHAR(120) NOT NULL DEFAULT '',
+            tax_number VARCHAR(40) NOT NULL DEFAULT '',
             bride_name VARCHAR(100) NOT NULL DEFAULT '',
             groom_name VARCHAR(100) NOT NULL DEFAULT '',
             phone VARCHAR(40) NOT NULL DEFAULT '',
