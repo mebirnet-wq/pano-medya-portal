@@ -122,3 +122,11 @@ body[data-page="overview"] .pmp-coming{display:none}
  #pmp-home-page #calendar{margin-left:0;margin-right:0;width:100%;max-width:none;box-sizing:border-box}
  #pmp-home-page{width:100%;max-width:none;box-sizing:border-box}
 }
+
+
+/* Organization detail: inline staff and payment controls */
+.pmp-detail-row:has(input[type="number"]){display:grid;grid-template-columns:minmax(150px,1fr) minmax(110px,150px) auto auto;align-items:center;gap:8px}
+.pmp-detail-row input[type="number"]{width:100%;min-width:0;box-sizing:border-box;padding:9px;background:#171615;border:1px solid #51483d;border-radius:7px;color:var(--pmp-cream);font:inherit;font-size:12px}
+.pmp-detail-row .pmp-secondary{border:1px solid var(--pmp-line);border-radius:7px;padding:8px 10px;background:#302b26;color:var(--pmp-cream);font-size:11px;cursor:pointer;white-space:nowrap}
+.pmp-detail-row button:disabled{opacity:.55;cursor:wait}
+@media(max-width:650px){.pmp-detail-row:has(input[type="number"]){grid-template-columns:minmax(0,1fr) minmax(95px,120px)}.pmp-detail-row:has(input[type="number"]) .pmp-secondary,.pmp-detail-row:has(input[type="number"]) .pmp-assignment-status{justify-self:start}}
