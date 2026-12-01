@@ -35,6 +35,23 @@ final class PMP_Database {
             KEY wedding_date (wedding_date),
             KEY status (status)
         ) {$collate};";
+        $sql[] = "CREATE TABLE {$p}salons (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(190) NOT NULL,
+            contact_name VARCHAR(190) NOT NULL DEFAULT '',
+            phone VARCHAR(40) NOT NULL DEFAULT '',
+            address TEXT NULL,
+            city VARCHAR(100) NOT NULL DEFAULT '',
+            district VARCHAR(100) NOT NULL DEFAULT '',
+            day_start TIME NOT NULL DEFAULT '13:00:00',
+            day_end TIME NOT NULL DEFAULT '17:00:00',
+            evening_start TIME NOT NULL DEFAULT '17:00:00',
+            evening_end TIME NOT NULL DEFAULT '23:00:00',
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY active (active)
+        ) {$collate};";
         $sql[] = "CREATE TABLE {$p}events (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -42,6 +59,9 @@ final class PMP_Database {
             event_type VARCHAR(40) NOT NULL DEFAULT 'meeting',
             contract_total DECIMAL(12,2) NOT NULL DEFAULT 0,
             salon_digital_fee DECIMAL(12,2) NOT NULL DEFAULT 0,
+            salon_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            linked_event_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            conflict_override TINYINT(1) NOT NULL DEFAULT 0,
             starts_at DATETIME NOT NULL,
             ends_at DATETIME NULL,
             venue VARCHAR(190) NOT NULL DEFAULT '',
