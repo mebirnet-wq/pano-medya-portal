@@ -62,17 +62,19 @@ final class PMP_Assignments {
         $id=isset($_POST['id'])?absint($_POST['id']):0;
         $status=isset($_POST['status'])?sanitize_key(wp_unslash($_POST['status'])):'';
         if(!$id||!in_array($status,array('pending','paid'),true)){wp_send_json_error(array('message'=>'Geçersiz hakediş durumu.'),400);}
-        $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('payment_status'=>$status),array('id'=>$id),array('%s'),array('%d'));
-        if($ok===false){wp_send_json_error(array('message'=>'Hakediş durumu güncellenemedi.'),500);}
         $assignment = $wpdb->get_row($wpdb->prepare(
             "SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,s.full_name,e.customer_id FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id INNER JOIN {$wpdb->prefix}pmp_events e ON e.id=a.event_id WHERE a.id=%d",
             $id
         ), ARRAY_A);
         if (!$assignment) { wp_send_json_error(array('message'=>'Hakediş kaydı bulunamadı.'),404); }
+        if ($status === 'paid' && (float)$assignment['agreed_payment'] <= 0) {
+            wp_send_json_error(array('message'=>'Ödeme kaydı oluşturmak için önce hakediş tutarı girilmelidir.'),400);
+        }
+        $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('payment_status'=>$status),array('id'=>$id),array('%s'),array('%d'));
+        if($ok===false){wp_send_json_error(array('message'=>'Hakediş durumu güncellenemedi.'),500);}
         $finance_table = $wpdb->prefix . 'pmp_finance';
         if ($status === 'paid') {
             $amount = (float) $assignment['agreed_payment'];
-            if ($amount <= 0) { wp_send_json_error(array('message'=>'Ödeme kaydı oluşturmak için önce hakediş tutarı girilmelidir.'),400); }
             $existing_finance = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$finance_table} WHERE assignment_id=%d LIMIT 1",$id));
             $finance_data = array(
                 'customer_id'=>(int)$assignment['customer_id'],
