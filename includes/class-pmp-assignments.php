@@ -66,47 +66,20 @@ final class PMP_Assignments {
     public static function update_status() {
         self::verify_request();
         global $wpdb;
-        $id=isset($_POST['id'])?absint($_POST['id']):0;
-        $status=isset($_POST['status'])?sanitize_key(wp_unslash($_POST['status'])):'';
-        if(!$id||!in_array($status,array('pending','paid'),true)){wp_send_json_error(array('message'=>'Geçersiz hakediş durumu.'),400);}
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        $status = isset($_POST['status']) ? sanitize_key(wp_unslash($_POST['status'])) : '';
+        if (!$id || !in_array($status, array('pending','paid'), true)) {
+            wp_send_json_error(array('message' => 'Geçersiz ödeme durumu.'), 400);
+        }
         $assignment = $wpdb->get_row($wpdb->prepare(
-            "SELECT a.id,a.event_id,a.staff_id,a.agreed_payment,s.full_name,e.customer_id FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id INNER JOIN {$wpdb->prefix}pmp_events e ON e.id=a.event_id WHERE a.id=%d",
-            $id
+            "SELECT id,agreed_payment FROM {$wpdb->prefix}pmp_assignments WHERE id=%d", $id
         ), ARRAY_A);
-        if (!$assignment) { wp_send_json_error(array('message'=>'Hakediş kaydı bulunamadı.'),404); }
-        if ($status === 'paid' && (float)$assignment['agreed_payment'] <= 0) {
-            wp_send_json_error(array('message'=>'Ödeme kaydı oluşturmak için önce hakediş tutarı girilmelidir.'),400);
+        if (!$assignment) { wp_send_json_error(array('message' => 'Personel görevlendirmesi bulunamadı.'), 404); }
+        if ($status === 'paid' && (float) $assignment['agreed_payment'] <= 0) {
+            wp_send_json_error(array('message' => 'Ödeme durumunu tamamlamak için önce personele ödenecek tutarı girin.'), 400);
         }
-        $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('payment_status'=>$status),array('id'=>$id),array('%s'),array('%d'));
-        if($ok===false){wp_send_json_error(array('message'=>'Hakediş durumu güncellenemedi.'),500);}
-        $finance_table = $wpdb->prefix . 'pmp_finance';
-        if ($status === 'paid') {
-            $amount = (float) $assignment['agreed_payment'];
-            $existing_finance = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$finance_table} WHERE assignment_id=%d LIMIT 1",$id));
-            $finance_data = array(
-                'customer_id'=>(int)$assignment['customer_id'],
-                'event_id'=>(int)$assignment['event_id'],
-                'assignment_id'=>$id,
-                'direction'=>'expense',
-                'category'=>'staff',
-                'title'=>'Personel hakedişi - '.$assignment['full_name'],
-                'amount'=>$amount,
-                'transaction_date'=>current_time('Y-m-d'),
-                'payment_method'=>'cash',
-                'notes'=>'Personel hakediş durumundan otomatik oluşturuldu.',
-                'created_by'=>get_current_user_id()
-            );
-            if ($existing_finance) {
-                $wpdb->update($finance_table,$finance_data,array('id'=>(int)$existing_finance));
-            } else {
-                $finance_data['created_at']=current_time('mysql');
-                $wpdb->insert($finance_table,$finance_data);
-            }
-            if ($wpdb->last_error) { wp_send_json_error(array('message'=>'Hakediş durumu değişti ancak muhasebe gider kaydı oluşturulamadı: '.$wpdb->last_error),500); }
-        } else {
-            $wpdb->delete($finance_table,array('assignment_id'=>$id),array('%d'));
-            if ($wpdb->last_error) { wp_send_json_error(array('message'=>'Bekleyen hakedişin otomatik gider kaydı kaldırılamadı.'),500); }
-        }
-        wp_send_json_success(array('message'=>$status==='paid'?'Ödeme yapıldı; personel gideri Muhasebe kaydına işlendi.':'Ödeme bekliyor olarak güncellendi; otomatik personel gider kaydı geri alındı.'));
+        $ok = $wpdb->update($wpdb->prefix . 'pmp_assignments', array('payment_status' => $status), array('id' => $id), array('%s'), array('%d'));
+        if ($ok === false) { wp_send_json_error(array('message' => 'Personel ödeme durumu güncellenemedi.'), 500); }
+        wp_send_json_success(array('message' => $status === 'paid' ? 'Personel ödemesi yapıldı olarak işaretlendi.' : 'Personel ödemesi bekliyor olarak işaretlendi.'));
     }
 }
