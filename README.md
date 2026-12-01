@@ -2,7 +2,9 @@
 
 PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 
-## Mevcut sürüm: 0.7.0
+## Mevcut sürüm: 0.9.0
+
+**Geliştirme aşaması:** Muhasebe modülünün ilk entegrasyonu tamamlandı. Portalın temel operasyon modülleri kullanılabilir durumda; kapsamlı cari hesap, dönemsel raporlama ve muhasebe ekranı geliştirmeleri sıradaki aşamadadır.
 
 - WordPress'ten bağımsız, tema arayüzünü kullanmayan `/takip/` portal ekranı
 - WordPress kullanıcı hesabıyla giriş
@@ -14,6 +16,11 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 - Müşteri kayıtlarını düzenleme ve silmeden arşivleme
 - Gelir/gider hareketlerini müşteriyle ilişkilendirerek kaydetme
 - Aylık tahsilat, gider ve net nakit akışı özeti
+- Portal menüsünde **Muhasebe** adıyla sunulan gelir/gider yönetimi bölümü
+- Personel hakedişinin ödenmesiyle organizasyona bağlı otomatik personel gideri oluşturulması
+- Hakediş yeniden beklemeye alındığında ilgili otomatik personel giderinin geri alınması
+- Ödenmiş hakediş tutarı değiştirildiğinde ilişkili muhasebe giderinin eşitlenmesi
+- Organizasyon detayında gerçekleşen net nakit sonucu ve bekleyen hakedişler düşülerek hesaplanan tahmini sonuç
 - Personel kartları, görev/ödeme tipi tanımları, düzenleme ve aktif-pasif yönetimi
 - Etkinlik-personel görevlendirme ve personel saat çakışması kontrolü
 - Personel başına anlaşılan hakediş tutarı ve ödendi/bekliyor takibi
@@ -38,8 +45,30 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 4. Portalı `https://alanadiniz.com/takip/` adresinden açın.
 5. Yönetim panelindeki **PANO MEDYA** ayarından kurumsal logo URL'sini girin.
 
-## Geliştirme notları
+## Geliştirme aşaması ve yol haritası
 
-Bu sürüm portal erişim temelini, aylık takvimi ve temel müşteri kayıt modülünü içerir. Müşteri detay dosyası ve ödeme geçmişi, personel kayıtları ve aktif-pasif yönetimi eklendi; etkinlik-personel görevlendirme ve temel hakediş durumu takibi eklendi. Finans modülünün ilk sürümü gelir/gider kaydı ve aylık özet sunar. PWA çevrimdışı çalışma davranışı da henüz tam kapsamlı değildir.
+### Tamamlananlar (0.9.0)
+- Portal giriş ve yetkilendirme temeli
+- Müşteri kayıtları, müşteri detayları ve korumalı müşteri dosyaları
+- Organizasyon/takvim yönetimi; aylık, tablo ve günlük ajanda görünümleri
+- Personel kayıtları, organizasyon görevlendirmeleri ve hakediş takibi
+- Gelir/gider hareketleri ve organizasyonla ilişkilendirme
+- Ödenen personel hakedişlerinin muhasebe gideriyle otomatik eşleştirilmesi
+- Organizasyon detayında nakit sonucu ve bekleyen hakediş sonrası tahmini sonucun ayrı gösterilmesi
+- Menü ve finans bölümünün **Muhasebe** olarak adlandırılması
 
-Canlı sunucuya kurulmadan önce yedek alınmalı ve staging/test ortamında denenmelidir. Özellikle giriş, yetki, takvim ekleme/silme ve mobil görünüm test edilmelidir.
+### Sıradaki geliştirmeler
+1. Muhasebe genel bakış ekranının gelir, gider, tahsilat, borç ve kârlılık göstergeleriyle tamamlanması
+2. Müşteri cari hesapları ve tahsilat/bakiye takibinin geliştirilmesi
+3. Aylık, yıllık ve organizasyon bazlı gelir-gider raporları
+4. Personel hakedişleri için detaylı listeleme ve ödeme geçmişi
+5. Yetki, veri tutarlılığı, mobil kullanım ve canlı ortam testleri
+
+### Hesaplama notları
+- **Net nakit sonucu**, kaydedilmiş gelirlerden kaydedilmiş giderlerin çıkarılmasıyla hesaplanır.
+- **Tahmini sonuç**, net nakit sonucundan henüz ödenmemiş personel hakedişlerinin çıkarılmasıyla hesaplanır.
+- Ödenen hakedişler otomatik muhasebe gideri olarak kaydedilir; aynı hakediş ayrıca manuel gider olarak girilmemelidir.
+- Bu sürüm kapsamlı bir yasal muhasebe/ön muhasebe yazılımı değildir; işletme içi organizasyon ve finans takibi içindir.
+- Eski dönemlere ait ödenmiş hakedişler bu geliştirmeyle otomatik olarak geriye dönük muhasebe hareketine dönüştürülmez.
+
+PWA çevrimdışı çalışma davranışı henüz tam kapsamlı değildir. Canlı sunucuya kurulmadan önce yedek alınmalı ve staging/test ortamında denenmelidir. Bu sürümün muhasebe entegrasyonu henüz canlı WordPress ortamında doğrulanmamıştır.
