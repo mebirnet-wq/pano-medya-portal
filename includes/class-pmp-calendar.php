@@ -32,7 +32,7 @@ final class PMP_Calendar {
         $end = gmdate('Y-m-d H:i:s', strtotime($start . ' +1 month'));
         $table = $wpdb->prefix . 'pmp_events';
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT e.id, e.customer_id, e.title, e.event_type, e.starts_at, e.ends_at, e.venue, e.city, e.district, e.address, e.contact_name, e.contact_phone, e.status, c.couple_name FROM {$table} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.starts_at >= %s AND e.starts_at < %s ORDER BY e.starts_at ASC",
+            "SELECT e.id, e.customer_id, e.title, e.event_type, e.contract_total, e.starts_at, e.ends_at, e.venue, e.city, e.district, e.address, e.contact_name, e.contact_phone, e.status, c.couple_name FROM {$table} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.starts_at >= %s AND e.starts_at < %s ORDER BY e.starts_at ASC",
             $start, $end
         ), ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
@@ -57,7 +57,7 @@ final class PMP_Calendar {
         ), ARRAY_A);
         if (!$event) { wp_send_json_error(array('message' => 'Organizasyon bulunamadı.'), 404); }
         $assignments = $wpdb->get_results($wpdb->prepare(
-            "SELECT a.id,a.agreed_payment,a.payment_status,a.notes,s.full_name,s.staff_role,s.phone FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id WHERE a.event_id=%d ORDER BY s.full_name ASC", $id
+            "SELECT a.id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,s.full_name,s.staff_role,s.phone FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id WHERE a.event_id=%d ORDER BY s.full_name ASC", $id
         ), ARRAY_A);
         $transactions = $wpdb->get_results($wpdb->prepare(
             "SELECT id,direction,category,title,amount,transaction_date,payment_method,notes FROM {$wpdb->prefix}pmp_finance WHERE event_id=%d ORDER BY transaction_date DESC,id DESC LIMIT 300", $id
@@ -70,7 +70,7 @@ final class PMP_Calendar {
         wp_send_json_success(array(
             'event'=>$event, 'assignments'=>$assignments ? $assignments : array(),
             'transactions'=>$transactions ? $transactions : array(),
-            'totals'=>array('income'=>(float)$totals['income'],'expense'=>(float)$totals['expense'],'net'=>(float)$totals['income']-(float)$totals['expense'],'staff_paid'=>(float)$paid_staff,'staff_pending'=>(float)$pending_staff,'projected_net'=>(float)$totals['income']-(float)$totals['expense']-(float)$pending_staff)
+            'totals'=>array('contract_total'=>(float)$event['contract_total'],'received'=>(float)$totals['income'],'balance'=>max(0,(float)$event['contract_total']-(float)$totals['income']),'income'=>(float)$totals['income'],'expense'=>(float)$totals['expense'],'net'=>(float)$totals['income']-(float)$totals['expense'],'staff_paid'=>(float)$paid_staff,'staff_pending'=>(float)$pending_staff,'projected_net'=>(float)$totals['income']-(float)$totals['expense']-(float)$pending_staff)
         ));
     }
 
@@ -88,9 +88,13 @@ final class PMP_Calendar {
         $contact_name = isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash($_POST['contact_name'])) : '';
         $contact_phone = isset($_POST['contact_phone']) ? sanitize_text_field(wp_unslash($_POST['contact_phone'])) : '';
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+        $contract_raw = isset($_POST['contract_total']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : '0';
+        $contract_total = is_numeric($contract_raw) ? (float) $contract_raw : 0;
+        $deposit_raw = isset($_POST['initial_deposit']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['initial_deposit']))) : '0';
+        $initial_deposit = is_numeric($deposit_raw) ? (float) $deposit_raw : 0;
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
         $allowed_types = array('wedding','outdoor','salon','clip','delivery','meeting','payment','other');
-        if ($title === '' || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $starts) || !in_array($type, $allowed_types, true)) {
+        if ($title === '' || !preg_match('/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/', $starts) || !in_array($type, $allowed_types, true) || $contract_total < 0 || $initial_deposit < 0 || $contract_total > 999999999 || $initial_deposit > 999999999 || ($contract_total > 0 && $initial_deposit > $contract_total)) {
             wp_send_json_error(array('message' => 'Başlık, geçerli tarih ve etkinlik türü zorunludur.'), 400);
         }
         $start_mysql = str_replace('T', ' ', $starts) . ':00';
@@ -114,6 +118,7 @@ final class PMP_Calendar {
             'customer_id' => $customer_id,
             'title' => $title,
             'event_type' => $type,
+            'contract_total' => $contract_total,
             'starts_at' => $start_mysql,
             'ends_at' => $end_mysql,
             'venue' => $venue,
@@ -141,6 +146,15 @@ final class PMP_Calendar {
             $ok = $wpdb->insert($table, $record);
             $saved_id = (int) $wpdb->insert_id;
             $success_message = 'Organizasyon takvime eklendi.';
+            if ($initial_deposit > 0 && $ok !== false && $saved_id > 0) {
+                $deposit_ok = $wpdb->insert($wpdb->prefix . 'pmp_finance', array(
+                    'customer_id' => $customer_id, 'event_id' => $saved_id, 'direction' => 'income',
+                    'category' => 'customer_payment', 'title' => 'Organizasyon kaporası', 'amount' => $initial_deposit,
+                    'transaction_date' => current_time('Y-m-d'), 'payment_method' => 'cash', 'notes' => 'Organizasyon oluşturulurken girilen kapora.',
+                    'created_by' => get_current_user_id(), 'created_at' => current_time('mysql')
+                ));
+                if (!$deposit_ok) { wp_send_json_error(array('message' => 'Organizasyon kaydedildi ancak kapora kaydı oluşturulamadı. Organizasyon dosyasından tekrar tahsilat ekleyebilirsiniz.'), 500); }
+            }
         }
         if ($ok === false || (!$event_id && !$ok)) {
             wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
