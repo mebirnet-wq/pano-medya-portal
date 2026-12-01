@@ -70,7 +70,7 @@ final class PMP_Calendar {
         wp_send_json_success(array(
             'event'=>$event, 'assignments'=>$assignments ? $assignments : array(),
             'transactions'=>$transactions ? $transactions : array(),
-            'totals'=>array('income'=>(float)$totals['income'],'expense'=>(float)$totals['expense'],'net'=>(float)$totals['income']-(float)$totals['expense'],'staff_paid'=>(float)$paid_staff,'staff_pending'=>(float)$pending_staff,'projected_net'=>(float)$totals['income']-(float)$totals['expense']-(float)$pending_staff)
+            'totals'=>array('contract_total'=>(float)$event['contract_total'],'received'=>(float)$totals['income'],'balance'=>max(0,(float)$event['contract_total']-(float)$totals['income']),'income'=>(float)$totals['income'],'expense'=>(float)$totals['expense'],'net'=>(float)$totals['income']-(float)$totals['expense'],'staff_paid'=>(float)$paid_staff,'staff_pending'=>(float)$pending_staff,'projected_net'=>(float)$totals['income']-(float)$totals['expense']-(float)$pending_staff)
         ));
     }
 
