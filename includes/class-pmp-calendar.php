@@ -88,6 +88,10 @@ final class PMP_Calendar {
         $contact_name = isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash($_POST['contact_name'])) : '';
         $contact_phone = isset($_POST['contact_phone']) ? sanitize_text_field(wp_unslash($_POST['contact_phone'])) : '';
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+        $contract_raw = isset($_POST['contract_total']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : '0';
+        $contract_total = is_numeric($contract_raw) ? (float) $contract_raw : 0;
+        $deposit_raw = isset($_POST['initial_deposit']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['initial_deposit']))) : '0';
+        $initial_deposit = is_numeric($deposit_raw) ? (float) $deposit_raw : 0;
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
         $allowed_types = array('wedding','outdoor','salon','clip','delivery','meeting','payment','other');
         if ($title === '' || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $starts) || !in_array($type, $allowed_types, true)) {
@@ -114,6 +118,7 @@ final class PMP_Calendar {
             'customer_id' => $customer_id,
             'title' => $title,
             'event_type' => $type,
+            'contract_total' => $contract_total,
             'starts_at' => $start_mysql,
             'ends_at' => $end_mysql,
             'venue' => $venue,
@@ -141,6 +146,15 @@ final class PMP_Calendar {
             $ok = $wpdb->insert($table, $record);
             $saved_id = (int) $wpdb->insert_id;
             $success_message = 'Organizasyon takvime eklendi.';
+            if ($initial_deposit > 0) {
+                $deposit_ok = $wpdb->insert($wpdb->prefix . 'pmp_finance', array(
+                    'customer_id' => $customer_id, 'event_id' => $saved_id, 'direction' => 'income',
+                    'category' => 'customer_payment', 'title' => 'Organizasyon kaporası', 'amount' => $initial_deposit,
+                    'transaction_date' => current_time('Y-m-d'), 'payment_method' => 'cash', 'notes' => 'Organizasyon oluşturulurken girilen kapora.',
+                    'created_by' => get_current_user_id(), 'created_at' => current_time('mysql')
+                ));
+                if (!$deposit_ok) { wp_send_json_error(array('message' => 'Organizasyon kaydedildi ancak kapora kaydı oluşturulamadı. Organizasyon dosyasından tekrar tahsilat ekleyebilirsiniz.'), 500); }
+            }
         }
         if ($ok === false || (!$event_id && !$ok)) {
             wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
