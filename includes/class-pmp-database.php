@@ -16,6 +16,7 @@ final class PMP_Database {
             company_name VARCHAR(190) NOT NULL DEFAULT '',
             tax_office VARCHAR(120) NOT NULL DEFAULT '',
             tax_number VARCHAR(40) NOT NULL DEFAULT '',
+            contact_person VARCHAR(190) NOT NULL DEFAULT '',
             bride_name VARCHAR(100) NOT NULL DEFAULT '',
             groom_name VARCHAR(100) NOT NULL DEFAULT '',
             phone VARCHAR(40) NOT NULL DEFAULT '',
