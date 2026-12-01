@@ -95,6 +95,21 @@ final class PMP_Database {
             KEY event_id (event_id),
             KEY staff_id (staff_id)
         ) {$collate};";
+        $sql[] = "CREATE TABLE {$p}customer_files (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            customer_id BIGINT UNSIGNED NOT NULL,
+            original_name VARCHAR(255) NOT NULL,
+            stored_name VARCHAR(100) NOT NULL,
+            mime_type VARCHAR(100) NOT NULL,
+            file_size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            category VARCHAR(30) NOT NULL DEFAULT 'other',
+            notes TEXT NULL,
+            uploaded_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY customer_id (customer_id),
+            KEY category (category)
+        ) {$collate};";
         foreach ($sql as $statement) { dbDelta($statement); }
         update_option('pmp_db_version', PMP_VERSION);
     }
