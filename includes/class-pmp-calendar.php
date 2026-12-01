@@ -5,6 +5,7 @@ final class PMP_Calendar {
     public static function init() {
         add_action('wp_ajax_pmp_events_list', array(__CLASS__, 'list_events'));
         add_action('wp_ajax_pmp_event_options', array(__CLASS__, 'event_options'));
+        add_action('wp_ajax_pmp_event_detail', array(__CLASS__, 'event_detail'));
         add_action('wp_ajax_pmp_event_save', array(__CLASS__, 'save_event'));
         add_action('wp_ajax_pmp_event_delete', array(__CLASS__, 'delete_event'));
     }
@@ -42,6 +43,35 @@ final class PMP_Calendar {
         global $wpdb;
         $rows = $wpdb->get_results("SELECT id,title,event_type,starts_at,venue,city,district FROM {$wpdb->prefix}pmp_events ORDER BY starts_at DESC LIMIT 500", ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
+    }
+
+
+    public static function event_detail() {
+        self::verify_request();
+        global $wpdb;
+        $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        if (!$id) { wp_send_json_error(array('message' => 'Geçersiz organizasyon.'), 400); }
+        $events = $wpdb->prefix . 'pmp_events';
+        $event = $wpdb->get_row($wpdb->prepare(
+            "SELECT e.*, c.couple_name, c.phone AS customer_phone, c.partner_phone AS customer_partner_phone FROM {$events} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.id=%d", $id
+        ), ARRAY_A);
+        if (!$event) { wp_send_json_error(array('message' => 'Organizasyon bulunamadı.'), 404); }
+        $assignments = $wpdb->get_results($wpdb->prepare(
+            "SELECT a.id,a.agreed_payment,a.payment_status,a.notes,s.full_name,s.staff_role,s.phone FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id WHERE a.event_id=%d ORDER BY s.full_name ASC", $id
+        ), ARRAY_A);
+        $transactions = $wpdb->get_results($wpdb->prepare(
+            "SELECT id,direction,category,title,amount,transaction_date,payment_method,notes FROM {$wpdb->prefix}pmp_finance WHERE event_id=%d ORDER BY transaction_date DESC,id DESC LIMIT 300", $id
+        ), ARRAY_A);
+        $totals = $wpdb->get_row($wpdb->prepare(
+            "SELECT COALESCE(SUM(CASE WHEN direction='income' THEN amount ELSE 0 END),0) AS income, COALESCE(SUM(CASE WHEN direction='expense' THEN amount ELSE 0 END),0) AS expense FROM {$wpdb->prefix}pmp_finance WHERE event_id=%d", $id
+        ), ARRAY_A);
+        $paid_staff = $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(agreed_payment),0) FROM {$wpdb->prefix}pmp_assignments WHERE event_id=%d AND payment_status='paid'", $id));
+        $pending_staff = $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(agreed_payment),0) FROM {$wpdb->prefix}pmp_assignments WHERE event_id=%d AND payment_status<>'paid'", $id));
+        wp_send_json_success(array(
+            'event'=>$event, 'assignments'=>$assignments ? $assignments : array(),
+            'transactions'=>$transactions ? $transactions : array(),
+            'totals'=>array('income'=>(float)$totals['income'],'expense'=>(float)$totals['expense'],'net'=>(float)$totals['income']-(float)$totals['expense'],'staff_paid'=>(float)$paid_staff,'staff_pending'=>(float)$pending_staff)
+        ));
     }
 
     public static function save_event() {
