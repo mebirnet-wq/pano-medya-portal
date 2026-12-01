@@ -96,3 +96,16 @@
  .pmp-home-link{position:absolute;right:48px;top:16px;width:36px;height:36px}
  .pmp-menu-toggle{position:absolute;right:0;top:15px}
 }
+
+/* Separate application pages: homepage focuses on calendar and upcoming events */
+.pmp-page{display:none}
+body[data-page="customers"] #customers,
+body[data-page="assignments"] #assignments,
+body[data-page="finance"] #finance,
+body[data-page="staff"] #staff{display:block}
+body[data-page="overview"] #pmp-home-page{display:block}
+#pmp-home-page{max-width:calc(100% - 225px)}
+#pmp-home-page .pmp-welcome,#pmp-home-page .pmp-grid,#pmp-home-page #calendar{max-width:100%}
+#pmp-home-page #calendar{margin-top:22px}
+body[data-page="overview"] .pmp-coming{display:none}
+@media(max-width:700px){#pmp-home-page{max-width:none}}
