@@ -101,14 +101,14 @@ final class PMP_Calendar {
             $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id=%d", $event_id));
             if (!$exists) { wp_send_json_error(array('message' => 'Organizasyon kaydı bulunamadı.'), 404); }
             unset($record['created_by'], $record['created_at']);
-            $ok = $wpdb->update($table, $record, array('id' => $event_id), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s'), array('%d'));
+            $ok = $wpdb->update($table, $record, array('id' => $event_id));
             $saved_id = $event_id;
             $success_message = 'Organizasyon bilgileri güncellendi.';
         } else {
             $record['status'] = 'planned';
             $record['created_by'] = get_current_user_id();
             $record['created_at'] = current_time('mysql');
-            $ok = $wpdb->insert($table, $record, array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
+            $ok = $wpdb->insert($table, $record);
             $saved_id = (int) $wpdb->insert_id;
             $success_message = 'Organizasyon takvime eklendi.';
         }
