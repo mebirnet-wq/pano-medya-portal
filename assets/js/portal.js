@@ -3,6 +3,16 @@
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/wp-content/plugins/pano-medya-portal/pwa/service-worker.js').catch(function(){});});}
 var cfg=window.PMP_PORTAL;if(!cfg)return;
 var menuToggle=document.getElementById('pmp-menu-toggle'),mainNav=document.getElementById('pmp-main-nav');
+var homePage=document.getElementById('pmp-home-page'),calendarSection=document.getElementById('calendar');
+if(homePage&&calendarSection){homePage.appendChild(calendarSection);}
+function setPage(){
+ var key=(window.location.hash||'#overview').replace('#','');
+ var page=(key==='customers'||key==='assignments'||key==='finance'||key==='staff')?key:'overview';
+ document.body.setAttribute('data-page',page);
+ if(mainNav){mainNav.querySelectorAll('a').forEach(function(a){var target=(a.getAttribute('href')||'').replace('#','');var active=(page==='overview'&&(target==='overview'||target==='calendar'))||target===page;a.classList.toggle('active',active);});}
+}
+window.addEventListener('hashchange',setPage);setPage();
+
 if(menuToggle&&mainNav){
  menuToggle.addEventListener('click',function(){var opened=mainNav.classList.toggle('is-open');menuToggle.setAttribute('aria-expanded',opened?'true':'false');menuToggle.setAttribute('aria-label',opened?'Menüyü kapat':'Menüyü aç');});
  mainNav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){mainNav.classList.remove('is-open');menuToggle.setAttribute('aria-expanded','false');});});
