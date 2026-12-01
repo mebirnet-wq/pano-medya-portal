@@ -95,7 +95,7 @@ final class PMP_Calendar {
         $deposit_raw = isset($_POST['initial_deposit']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['initial_deposit']))) : '0';
         $initial_deposit = is_numeric($deposit_raw) ? (float) $deposit_raw : 0;
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
-        $allowed_types = array('wedding','outdoor','salon','clip','delivery','meeting','payment','other');
+        $allowed_types = array('wedding','salon_org','shoot','outdoor','salon','clip','delivery','meeting','payment','other');
         if ($title === '' || !preg_match('/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/', $starts) || !in_array($type, $allowed_types, true) || $contract_total < 0 || $initial_deposit < 0 || $salon_digital_fee < 0 || $contract_total > 999999999 || $initial_deposit > 999999999 || $salon_digital_fee > 999999999 || ($contract_total > 0 && $initial_deposit > $contract_total)) {
             wp_send_json_error(array('message' => 'Başlık, geçerli tarih ve etkinlik türü zorunludur.'), 400);
         }
