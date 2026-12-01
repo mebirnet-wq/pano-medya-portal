@@ -116,3 +116,9 @@ body[data-page="overview"] .pmp-coming{display:none}
  #pmp-home-page,.pmp-customers,.pmp-staff,.pmp-assignments,.pmp-finance,.pmp-calendar,.pmp-coming{margin-left:225px;margin-right:0;max-width:calc(100% - 225px)}
  #pmp-home-page .pmp-welcome,#pmp-home-page .pmp-grid,#pmp-home-page #calendar{max-width:100%}
 }
+
+/* Fix: the calendar is already inside the left-offset dashboard container. Do not offset it a second time. */
+@media(min-width:701px){
+ #pmp-home-page #calendar{margin-left:0;margin-right:0;width:100%;max-width:none;box-sizing:border-box}
+ #pmp-home-page{width:100%;max-width:none;box-sizing:border-box}
+}
