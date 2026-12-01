@@ -51,7 +51,7 @@ final class PMP_Portal {
 
     private static function render_app() {
         $settings = get_option('pmp_settings', array());
-        $logo = !empty($settings['logo_url']) ? $settings['logo_url'] : '';
+        $logo = !empty($settings['logo_url']) ? $settings['logo_url'] : PMP_URL . 'assets/images/pano-logo.png';
         $logged_in = is_user_logged_in() && (current_user_can('pmp_access_portal') || current_user_can('manage_options'));
         ?><!doctype html>
         <html lang="tr"><head>
