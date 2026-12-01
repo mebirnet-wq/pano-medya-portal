@@ -55,6 +55,7 @@ final class PMP_Database {
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             event_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            assignment_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             direction VARCHAR(10) NOT NULL,
             category VARCHAR(60) NOT NULL DEFAULT 'other',
             title VARCHAR(190) NOT NULL,
@@ -67,6 +68,7 @@ final class PMP_Database {
             PRIMARY KEY (id),
             KEY transaction_date (transaction_date),
             KEY customer_id (customer_id),
+            KEY assignment_id (assignment_id),
             KEY direction (direction)
         ) {$collate};";
         $sql[] = "CREATE TABLE {$p}staff (
