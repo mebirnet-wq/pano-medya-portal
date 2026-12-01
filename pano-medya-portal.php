@@ -2,13 +2,13 @@
 /**
  * Plugin Name: PANO MEDYA Portal
  * Description: Takvim, müşteri, organizasyon, personel ve finans yönetim portalı.
- * Version: 0.8.0
+ * Version: 0.9.0
  * Author: PANO MEDYA
  * Text Domain: pano-medya-portal
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('PMP_VERSION', '0.8.0');
+define('PMP_VERSION', '0.9.0');
 define('PMP_FILE', __FILE__);
 define('PMP_PATH', plugin_dir_path(__FILE__));
 define('PMP_URL', plugin_dir_url(__FILE__));
