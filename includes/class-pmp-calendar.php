@@ -79,7 +79,8 @@ final class PMP_Calendar {
             }
         }
         $table = $wpdb->prefix . 'pmp_events';
-        $ok = $wpdb->insert($table, array(
+        $event_id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        $record = array(
             'customer_id' => $customer_id,
             'title' => $title,
             'event_type' => $type,
@@ -95,11 +96,26 @@ final class PMP_Calendar {
             'status' => 'planned',
             'created_by' => get_current_user_id(),
             'created_at' => current_time('mysql')
-        ), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
-        if (!$ok) {
+        );
+        if ($event_id) {
+            $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id=%d", $event_id));
+            if (!$exists) { wp_send_json_error(array('message' => 'Organizasyon kaydı bulunamadı.'), 404); }
+            unset($record['created_by'], $record['created_at']);
+            $ok = $wpdb->update($table, $record, array('id' => $event_id), array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s'), array('%d'));
+            $saved_id = $event_id;
+            $success_message = 'Organizasyon bilgileri güncellendi.';
+        } else {
+            $record['status'] = 'planned';
+            $record['created_by'] = get_current_user_id();
+            $record['created_at'] = current_time('mysql');
+            $ok = $wpdb->insert($table, $record, array('%d','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s'));
+            $saved_id = (int) $wpdb->insert_id;
+            $success_message = 'Organizasyon takvime eklendi.';
+        }
+        if ($ok === false || (!$event_id && !$ok)) {
             wp_send_json_error(array('message' => 'Kayıt veritabanına yazılamadı.'), 500);
         }
-        wp_send_json_success(array('id' => (int) $wpdb->insert_id, 'message' => 'Etkinlik takvime eklendi.'));
+        wp_send_json_success(array('id' => $saved_id, 'message' => $success_message));
     }
 
     public static function delete_event() {
