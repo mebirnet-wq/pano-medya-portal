@@ -45,10 +45,17 @@ final class PMP_Assignments {
             $staff_id,$event_id,$end,$event['starts_at']
         ));
         if($conflict){wp_send_json_error(array('message'=>'Personelin bu saat aralığında başka bir görevi var. Çakışmayı çözmeden atama yapılamaz.'),409);}
-        $existing=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pmp_assignments WHERE event_id=%d AND staff_id=%d",$event_id,$staff_id));
+        $existing=$wpdb->get_row($wpdb->prepare("SELECT id,payment_status FROM {$wpdb->prefix}pmp_assignments WHERE event_id=%d AND staff_id=%d",$event_id,$staff_id),ARRAY_A);
         if($existing){
-            $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('agreed_payment'=>$amount,'notes'=>$notes),array('id'=>$existing),array('%f','%s'),array('%d'));
-            $id=(int)$existing;
+            if ($existing['payment_status'] === 'paid' && $amount <= 0) {
+                wp_send_json_error(array('message'=>'Ödenmiş hakediş tutarı sıfır olamaz.'),400);
+            }
+            $ok=$wpdb->update($wpdb->prefix.'pmp_assignments',array('agreed_payment'=>$amount,'notes'=>$notes),array('id'=>$existing['id']),array('%f','%s'),array('%d'));
+            $id=(int)$existing['id'];
+            if ($ok !== false && $existing['payment_status'] === 'paid') {
+                $wpdb->update($wpdb->prefix.'pmp_finance',array('amount'=>$amount,'title'=>'Personel hakedişi - '.$wpdb->get_var($wpdb->prepare("SELECT full_name FROM {$wpdb->prefix}pmp_staff WHERE id=%d",$staff_id))),array('assignment_id'=>$id),array('%f','%s'),array('%d'));
+                if ($wpdb->last_error) { wp_send_json_error(array('message'=>'Hakediş güncellendi ancak muhasebe gideri eşitlenemedi.'),500); }
+            }
         }else{
             $ok=$wpdb->insert($wpdb->prefix.'pmp_assignments',array('event_id'=>$event_id,'staff_id'=>$staff_id,'agreed_payment'=>$amount,'payment_status'=>'pending','notes'=>$notes,'created_at'=>current_time('mysql')),array('%d','%d','%f','%s','%s','%s'));
             $id=(int)$wpdb->insert_id;
