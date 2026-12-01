@@ -20,7 +20,7 @@ final class PMP_Customers {
         self::verify_request();
         global $wpdb;
         $table = $wpdb->prefix . 'pmp_customers';
-        $rows = $wpdb->get_results("SELECT id, couple_name, bride_name, groom_name, phone, partner_phone, email, wedding_date, venue, package_name, contract_total, notes, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
+        $rows = $wpdb->get_results("SELECT id, couple_name, customer_type, full_name, company_name, tax_office, tax_number, bride_name, groom_name, phone, partner_phone, email, wedding_date, venue, package_name, contract_total, notes, status FROM {$table} WHERE status = 'active' ORDER BY updated_at DESC, id DESC LIMIT 500", ARRAY_A);
         wp_send_json_success(array('customers' => $rows ? $rows : array()));
     }
 
@@ -43,6 +43,11 @@ final class PMP_Customers {
         self::verify_request();
         global $wpdb;
         $id = isset($_POST['id']) ? absint($_POST['id']) : 0;
+        $type = isset($_POST['customer_type']) && $_POST['customer_type'] === 'corporate' ? 'corporate' : 'individual';
+        $full_name = isset($_POST['full_name']) ? sanitize_text_field(wp_unslash($_POST['full_name'])) : '';
+        $company_name = isset($_POST['company_name']) ? sanitize_text_field(wp_unslash($_POST['company_name'])) : '';
+        $tax_office = isset($_POST['tax_office']) ? sanitize_text_field(wp_unslash($_POST['tax_office'])) : '';
+        $tax_number = isset($_POST['tax_number']) ? sanitize_text_field(wp_unslash($_POST['tax_number'])) : '';
         $bride = isset($_POST['bride_name']) ? sanitize_text_field(wp_unslash($_POST['bride_name'])) : '';
         $groom = isset($_POST['groom_name']) ? sanitize_text_field(wp_unslash($_POST['groom_name'])) : '';
         $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
@@ -53,8 +58,8 @@ final class PMP_Customers {
         $package = isset($_POST['package_name']) ? sanitize_text_field(wp_unslash($_POST['package_name'])) : '';
         $total = isset($_POST['contract_total']) ? (float) str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['contract_total']))) : 0;
         $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
-        if ($bride === '' && $groom === '') {
-            wp_send_json_error(array('message' => 'Gelin veya damat adından en az biri zorunludur.'), 400);
+        if (($type === 'corporate' && $company_name === '') || ($type === 'individual' && $full_name === '' && $bride === '' && $groom === '')) {
+            wp_send_json_error(array('message' => $type === 'corporate' ? 'Firma adı zorunludur.' : 'Müşteri adı zorunludur.'), 400);
         }
         if ($email !== '' && !is_email($email)) {
             wp_send_json_error(array('message' => 'E-posta adresi geçerli değil.'), 400);
@@ -65,15 +70,15 @@ final class PMP_Customers {
         if ($total < 0 || $total > 999999999) {
             wp_send_json_error(array('message' => 'Sözleşme tutarı geçersiz.'), 400);
         }
-        $couple = trim($bride . ($bride && $groom ? ' & ' : '') . $groom);
+        $couple = $type === 'corporate' ? $company_name : ($full_name !== '' ? $full_name : trim($bride . ($bride && $groom ? ' & ' : '') . $groom));
         $data = array(
-            'couple_name' => $couple, 'bride_name' => $bride, 'groom_name' => $groom,
+            'couple_name' => $couple, 'customer_type' => $type, 'full_name' => $full_name, 'company_name' => $company_name, 'tax_office' => $tax_office, 'tax_number' => $tax_number, 'bride_name' => $type === 'individual' ? $bride : '', 'groom_name' => $type === 'individual' ? $groom : '',
             'phone' => $phone, 'partner_phone' => $partner_phone, 'email' => $email,
             'wedding_date' => $wedding !== '' ? $wedding : null, 'venue' => $venue,
             'package_name' => $package, 'contract_total' => $total, 'notes' => $notes,
             'updated_at' => current_time('mysql')
         );
-        $formats = array('%s','%s','%s','%s','%s','%s','%s','%s','%s','%f','%s','%s');
+        $formats = array('%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%f','%s','%s');
         $table = $wpdb->prefix . 'pmp_customers';
         if ($id) {
             $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id = %d AND status = 'active'", $id));
