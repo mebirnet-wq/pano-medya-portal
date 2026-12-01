@@ -109,3 +109,10 @@ body[data-page="overview"] #pmp-home-page{display:block}
 #pmp-home-page #calendar{margin-top:22px}
 body[data-page="overview"] .pmp-coming{display:none}
 @media(max-width:700px){#pmp-home-page{max-width:none}}
+
+/* Desktop navigation is placed on the LEFT; content reserves matching space */
+@media(min-width:701px){
+ .pmp-nav{left:max(18px,calc((100vw - 1500px)/2));right:auto}
+ #pmp-home-page,.pmp-customers,.pmp-staff,.pmp-assignments,.pmp-finance,.pmp-calendar,.pmp-coming{margin-left:225px;margin-right:0;max-width:calc(100% - 225px)}
+ #pmp-home-page .pmp-welcome,#pmp-home-page .pmp-grid,#pmp-home-page #calendar{max-width:100%}
+}
