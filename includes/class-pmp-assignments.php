@@ -17,7 +17,7 @@ final class PMP_Assignments {
     public static function options() {
         self::verify_request();
         global $wpdb;
-        $events=$wpdb->get_results($wpdb->prepare("SELECT id,title,starts_at,ends_at FROM {$wpdb->prefix}pmp_events WHERE starts_at >= %s ORDER BY starts_at ASC LIMIT 250", current_time("mysql")), ARRAY_A);
+        $events=$wpdb->get_results($wpdb->prepare("SELECT id,title,starts_at,ends_at FROM {$wpdb->prefix}pmp_events ORDER BY starts_at DESC LIMIT 500), ARRAY_A);
         $staff=$wpdb->get_results("SELECT id,full_name,staff_role FROM {$wpdb->prefix}pmp_staff WHERE active=1 ORDER BY full_name ASC LIMIT 300",ARRAY_A);
         wp_send_json_success(array('events'=>$events?$events:array(),'staff'=>$staff?$staff:array()));
     }
