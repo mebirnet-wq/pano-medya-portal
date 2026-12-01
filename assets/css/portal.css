@@ -40,3 +40,53 @@
 .pmp-login .pmp-logo{width:auto;max-width:min(230px,100%);max-height:110px;object-fit:contain}
 .pmp-header-logo{display:block;width:auto;max-width:170px;max-height:58px;object-fit:contain}
 @media(max-width:560px){.pmp-header-logo{max-width:132px;max-height:46px}.pmp-login .pmp-logo{max-width:190px;max-height:88px}}
+
+
+/* PANO MEDYA portal shell: centered identity, right navigation, responsive mobile controls */
+.pmp-shell{max-width:1500px;padding:26px 34px 40px;position:relative}
+.pmp-header{height:88px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 0 14px}
+.pmp-brand-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pmp-brand-center .pmp-header-logo{max-width:190px;max-height:58px}
+.pmp-brand-center small{font-size:9px;letter-spacing:3px;color:var(--pmp-muted)}
+.pmp-home-link{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--pmp-line);border-radius:12px;color:var(--pmp-gold);font-size:25px;background:#24211f}
+.pmp-user{display:flex;align-items:center;gap:12px;margin-left:auto;padding-right:4px}
+.pmp-user-name{color:var(--pmp-cream);font-weight:600}
+.pmp-user a{font-size:11px;border-left:1px solid var(--pmp-line);padding-left:12px}
+.pmp-menu-toggle{display:none}
+.pmp-nav{position:fixed;z-index:1000;right:max(18px,calc((100vw - 1500px)/2));top:142px;width:205px;display:flex;flex-direction:column;gap:7px;padding:12px;background:rgba(31,29,27,.96);border:1px solid var(--pmp-line);border-radius:16px;box-shadow:0 18px 55px #0006;backdrop-filter:blur(14px)}
+.pmp-nav a{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid transparent;border-radius:10px;color:#d3c9bb;font-size:13px;white-space:normal}
+.pmp-nav a span{width:20px;text-align:center;color:var(--pmp-gold);font-size:17px}
+.pmp-nav a.active,.pmp-nav a:hover{background:#c9a66b18;border-color:var(--pmp-line);color:var(--pmp-gold)}
+#overview,#customers,#staff,#assignments,#finance,#calendar{scroll-margin-top:24px}
+.pmp-welcome{padding:28px 0 24px;max-width:calc(100% - 225px)}
+.pmp-grid{max-width:calc(100% - 225px);grid-template-columns:repeat(2,minmax(0,1fr))}
+.pmp-grid .pmp-card{position:relative;overflow:hidden;min-height:150px;background:linear-gradient(135deg,#302a24,#211f1d)}
+.pmp-grid .pmp-card:after{content:"";position:absolute;width:100px;height:100px;right:-35px;top:-35px;border:1px solid #c9a66b25;border-radius:50%;box-shadow:0 0 0 15px #c9a66b08,0 0 0 30px #c9a66b05}
+.pmp-grid .pmp-card strong{font-size:34px;color:var(--pmp-cream)}
+.pmp-customers,.pmp-staff,.pmp-assignments,.pmp-finance,.pmp-calendar,.pmp-coming{max-width:calc(100% - 225px)}
+.pmp-card{box-shadow:0 12px 35px #0002}
+.pmp-section-head h2{letter-spacing:-.3px}
+@media(max-width:900px){
+ .pmp-shell{padding:18px 18px 32px}
+ .pmp-nav{right:18px}
+}
+@media(max-width:700px){
+ .pmp-shell{padding:12px 13px 28px}
+ .pmp-header{height:72px;padding:0 0 10px;align-items:center}
+ .pmp-brand-center{top:44%;transform:translate(-50%,-50%)}
+ .pmp-brand-center .pmp-header-logo{max-width:142px;max-height:42px}
+ .pmp-brand-center small{font-size:7px;letter-spacing:2px}
+ .pmp-home-link{width:36px;height:36px;font-size:22px}
+ .pmp-user{display:none}
+ .pmp-menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;padding:9px;border:1px solid var(--pmp-line);border-radius:10px;background:#24211f;cursor:pointer}
+ .pmp-menu-toggle span{height:2px;width:100%;background:var(--pmp-gold);border-radius:2px}
+ .pmp-nav{display:none;position:absolute;top:76px;left:13px;right:13px;width:auto;max-height:70vh;overflow:auto;padding:10px;box-shadow:0 20px 50px #000b}
+ .pmp-nav.is-open{display:flex}
+ .pmp-nav a{padding:13px}
+ .pmp-welcome,.pmp-grid,.pmp-customers,.pmp-staff,.pmp-assignments,.pmp-finance,.pmp-calendar,.pmp-coming{max-width:none}
+ .pmp-welcome{padding:23px 0 18px}
+ .pmp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .pmp-grid .pmp-card{min-height:120px;padding:14px}
+ .pmp-grid .pmp-card strong{font-size:25px}
+}
+@media(max-width:380px){.pmp-brand-center .pmp-header-logo{max-width:118px}.pmp-grid{grid-template-columns:1fr}}
