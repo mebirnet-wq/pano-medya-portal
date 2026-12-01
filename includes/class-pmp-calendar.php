@@ -32,7 +32,7 @@ final class PMP_Calendar {
         $end = gmdate('Y-m-d H:i:s', strtotime($start . ' +1 month'));
         $table = $wpdb->prefix . 'pmp_events';
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT e.id, e.customer_id, e.title, e.event_type, e.contract_total, e.salon_digital_fee, e.starts_at, e.ends_at, e.venue, e.city, e.district, e.address, e.contact_name, e.contact_phone, e.status, c.couple_name FROM {$table} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.starts_at >= %s AND e.starts_at < %s ORDER BY e.starts_at ASC",
+            "SELECT e.id, e.customer_id, e.salon_id, e.linked_event_id, e.title, e.event_type, e.contract_total, e.salon_digital_fee, e.starts_at, e.ends_at, e.venue, e.city, e.district, e.address, e.contact_name, e.contact_phone, e.status, c.couple_name FROM {$table} e LEFT JOIN {$wpdb->prefix}pmp_customers c ON c.id=e.customer_id WHERE e.starts_at >= %s AND e.starts_at < %s ORDER BY e.starts_at ASC",
             $start, $end
         ), ARRAY_A);
         wp_send_json_success(array('events' => $rows ? $rows : array()));
@@ -95,6 +95,7 @@ final class PMP_Calendar {
         $deposit_raw = isset($_POST['initial_deposit']) ? str_replace(',', '.', sanitize_text_field(wp_unslash($_POST['initial_deposit']))) : '0';
         $initial_deposit = is_numeric($deposit_raw) ? (float) $deposit_raw : 0;
         $customer_id = isset($_POST['customer_id']) ? absint($_POST['customer_id']) : 0;
+        $salon_id = isset($_POST['salon_id']) ? absint($_POST['salon_id']) : 0;
         $allowed_types = array('wedding','salon_org','shoot','outdoor','salon','clip','delivery','meeting','payment','other');
         if ($title === '' || !preg_match('/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/', $starts) || !in_array($type, $allowed_types, true) || $contract_total < 0 || $initial_deposit < 0 || $salon_digital_fee < 0 || $contract_total > 999999999 || $initial_deposit > 999999999 || $salon_digital_fee > 999999999 || ($contract_total > 0 && $initial_deposit > $contract_total)) {
             wp_send_json_error(array('message' => 'Başlık, geçerli tarih ve etkinlik türü zorunludur.'), 400);
@@ -107,6 +108,11 @@ final class PMP_Calendar {
             }
             $end_mysql = str_replace('T', ' ', $ends) . ':00';
         }
+        if ($salon_id) {
+            $valid_salon = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pmp_salons WHERE id=%d AND active=1", $salon_id));
+            if (!$valid_salon) { wp_send_json_error(array('message' => 'Seçilen salon bulunamadı veya pasif.'), 400); }
+        }
+        if ($type === 'salon_org' && !$salon_id) { wp_send_json_error(array('message' => 'Salon organizasyonu için salon seçmelisiniz.'), 400); }
         if ($customer_id) {
             $customer_table = $wpdb->prefix . 'pmp_customers';
             $valid_customer = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$customer_table} WHERE id = %d AND status = 'active'", $customer_id));
@@ -120,6 +126,7 @@ final class PMP_Calendar {
             'customer_id' => $customer_id,
             'title' => $title,
             'event_type' => $type,
+            'salon_id' => $salon_id,
             'contract_total' => $contract_total,
             'salon_digital_fee' => $salon_digital_fee,
             'starts_at' => $start_mysql,
