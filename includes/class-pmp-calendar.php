@@ -57,7 +57,7 @@ final class PMP_Calendar {
         ), ARRAY_A);
         if (!$event) { wp_send_json_error(array('message' => 'Organizasyon bulunamadı.'), 404); }
         $assignments = $wpdb->get_results($wpdb->prepare(
-            "SELECT a.id,a.agreed_payment,a.payment_status,a.notes,s.full_name,s.staff_role,s.phone FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id WHERE a.event_id=%d ORDER BY s.full_name ASC", $id
+            "SELECT a.id,a.staff_id,a.agreed_payment,a.payment_status,a.notes,s.full_name,s.staff_role,s.phone FROM {$wpdb->prefix}pmp_assignments a INNER JOIN {$wpdb->prefix}pmp_staff s ON s.id=a.staff_id WHERE a.event_id=%d ORDER BY s.full_name ASC", $id
         ), ARRAY_A);
         $transactions = $wpdb->get_results($wpdb->prepare(
             "SELECT id,direction,category,title,amount,transaction_date,payment_method,notes FROM {$wpdb->prefix}pmp_finance WHERE event_id=%d ORDER BY transaction_date DESC,id DESC LIMIT 300", $id
