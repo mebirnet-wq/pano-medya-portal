@@ -2,9 +2,9 @@
 
 PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 
-## Mevcut sürüm: 0.9.0
+## Mevcut sürüm: 0.9.1
 
-**Geliştirme aşaması:** Muhasebe modülünün ilk entegrasyonu tamamlandı. Portalın temel operasyon modülleri kullanılabilir durumda; kapsamlı cari hesap, dönemsel raporlama ve muhasebe ekranı geliştirmeleri sıradaki aşamadadır.
+**Geliştirme aşaması:** İşletme muhasebe panelinin ilk kapsamlı ekranı hazırlandı. Dönemsel gelir-gider özeti, müşteri cari alacakları ve bekleyen personel hakedişleri aynı ekranda gösterilir. Cari ekstre, detaylı raporlar ve finansal işlem yönetiminin genişletilmesi sıradaki aşamadadır.
 
 - WordPress'ten bağımsız, tema arayüzünü kullanmayan `/takip/` portal ekranı
 - WordPress kullanıcı hesabıyla giriş
@@ -15,7 +15,11 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 - Gelin/damat bilgileri, telefonlar, düğün tarihi ve yeri, paket ve sözleşme tutarı içeren müşteri kayıtları
 - Müşteri kayıtlarını düzenleme ve silmeden arşivleme
 - Gelir/gider hareketlerini müşteriyle ilişkilendirerek kaydetme
-- Aylık tahsilat, gider ve net nakit akışı özeti
+- Aylık / yıllık / tüm zamanlar dönem seçimiyle tahsilat, gider ve net nakit akışı özeti
+- İşletme muhasebe panelinde dönemsel işlem adedi, müşteri cari alacak toplamı ve bekleyen personel hakedişi göstergeleri
+- Sözleşme tutarlarından ve müşteri tahsilatlarından hesaplanan açık cari alacak listesi
+- Organizasyon bazlı bekleyen personel hakedişlerinin toplam ve detay listesi
+- Finans hareketlerini gelir, gider veya tüm hareketler olarak filtreleme
 - Portal menüsünde **Muhasebe** adıyla sunulan gelir/gider yönetimi bölümü
 - Personel hakedişinin ödenmesiyle organizasyona bağlı otomatik personel gideri oluşturulması
 - Hakediş yeniden beklemeye alındığında ilgili otomatik personel giderinin geri alınması
@@ -47,7 +51,15 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 
 ## Geliştirme aşaması ve yol haritası
 
-### Tamamlananlar (0.9.0)
+### Tamamlananlar (0.9.1)
+- Muhasebe ekranının işletme finans paneli olarak yeniden düzenlenmesi
+- Aylık, yıllık ve tüm zamanlar için dönem seçimi
+- Dönemsel gelir, gider, net nakit ve işlem adedi göstergeleri
+- Sözleşme tutarı eksi müşteri tahsilatları üzerinden açık cari alacakların hesaplanması
+- Bekleyen personel hakedişlerinin toplamı ve organizasyon/personel bazında listelenmesi
+- Gelir ve gider hareketleri için tür filtresi
+
+### Önceki sürümde tamamlananlar (0.9.0)
 - Portal giriş ve yetkilendirme temeli
 - Müşteri kayıtları, müşteri detayları ve korumalı müşteri dosyaları
 - Organizasyon/takvim yönetimi; aylık, tablo ve günlük ajanda görünümleri
@@ -58,11 +70,12 @@ PANO MEDYA'nın çekim planlama ve işletme takibi için WordPress eklentisi.
 - Menü ve finans bölümünün **Muhasebe** olarak adlandırılması
 
 ### Sıradaki geliştirmeler
-1. Muhasebe genel bakış ekranının gelir, gider, tahsilat, borç ve kârlılık göstergeleriyle tamamlanması
-2. Müşteri cari hesapları ve tahsilat/bakiye takibinin geliştirilmesi
-3. Aylık, yıllık ve organizasyon bazlı gelir-gider raporları
-4. Personel hakedişleri için detaylı listeleme ve ödeme geçmişi
-5. Yetki, veri tutarlılığı, mobil kullanım ve canlı ortam testleri
+1. Müşteri cari hesap ekstresi, tahsilat geçmişi ve bakiye hareketlerinin geliştirilmesi
+2. Gelir/gider kayıtlarında düzenleme, silme ve denetim geçmişi
+3. Aylık, yıllık ve organizasyon bazlı detaylı raporlar
+4. Kasa/banka/kart ödeme kanallarının ayrı bakiye takibi ve mutabakatı
+5. Personel hakedişlerinde ödeme geçmişi ve veri tutarlılığı kontrolleri
+6. Yetki, mobil kullanım ve canlı ortam testleri
 
 ### Hesaplama notları
 - **Net nakit sonucu**, kaydedilmiş gelirlerden kaydedilmiş giderlerin çıkarılmasıyla hesaplanır.
