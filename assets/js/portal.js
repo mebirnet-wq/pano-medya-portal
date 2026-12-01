@@ -2,6 +2,11 @@
 'use strict';
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/wp-content/plugins/pano-medya-portal/pwa/service-worker.js').catch(function(){});});}
 var cfg=window.PMP_PORTAL;if(!cfg)return;
+var menuToggle=document.getElementById('pmp-menu-toggle'),mainNav=document.getElementById('pmp-main-nav');
+if(menuToggle&&mainNav){
+ menuToggle.addEventListener('click',function(){var opened=mainNav.classList.toggle('is-open');menuToggle.setAttribute('aria-expanded',opened?'true':'false');menuToggle.setAttribute('aria-label',opened?'Menüyü kapat':'Menüyü aç');});
+ mainNav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){mainNav.classList.remove('is-open');menuToggle.setAttribute('aria-expanded','false');});});
+}
 var current=new Date(cfg.month+'-01T12:00:00'),events=[],customers=[],grid=document.getElementById('pmp-calendar-grid'),list=document.getElementById('pmp-event-list'),label=document.getElementById('pmp-month-label'),modal=document.getElementById('pmp-event-modal'),form=document.getElementById('pmp-event-form'),message=document.getElementById('pmp-calendar-message');
 var calendarView='month';
 var names=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],days=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
