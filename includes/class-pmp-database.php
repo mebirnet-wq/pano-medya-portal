@@ -40,6 +40,7 @@ final class PMP_Database {
             customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             title VARCHAR(190) NOT NULL,
             event_type VARCHAR(40) NOT NULL DEFAULT 'meeting',
+            contract_total DECIMAL(12,2) NOT NULL DEFAULT 0,
             starts_at DATETIME NOT NULL,
             ends_at DATETIME NULL,
             venue VARCHAR(190) NOT NULL DEFAULT '',
