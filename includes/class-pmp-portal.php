@@ -107,7 +107,7 @@ final class PMP_Portal {
             <div class="pmp-modal" id="pmp-event-modal" aria-hidden="true">
                 <div class="pmp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmp-modal-title">
                     <div class="pmp-section-head"><h2 id="pmp-modal-title">Yeni Etkinlik</h2><button type="button" class="pmp-close" id="pmp-close-modal" aria-label="Kapat">×</button></div>
-                    <form id="pmp-event-form">
+                    <form id="pmp-event-form"><input type="hidden" name="id" value="0">
                         <label>İlişkili müşteri<select name="customer_id" id="pmp-event-customer"><option value="0">Müşteri seçilmedi</option></select></label>
                         <label>Etkinlik başlığı<input name="title" required maxlength="190" placeholder="Örn. Dış çekim - Ayşe & Mehmet"></label>
                         <div class="pmp-form-row"><label>Etkinlik türü<select name="event_type"><option value="wedding">Düğün</option><option value="outdoor">Dış çekim</option><option value="salon">Anlaşmalı salon çekimi</option><option value="clip">Klip çekimi</option><option value="delivery">Albüm / baskı teslimi</option><option value="meeting">Müşteri görüşmesi</option><option value="payment">Ödeme günü</option><option value="other">Diğer</option></select></label><label>Başlangıç<input type="datetime-local" name="starts_at" required></label></div>
